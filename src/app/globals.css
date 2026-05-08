@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --bg: #F8F8F8;
+  --red: #E03131;
+  --blue: #1E40AF;
+  --yellow: #F5D000;
+  --text: #1A1A1A;
+  --text-secondary: #555;
+  --border: #E0E0E0;
+}
+
+html { background: var(--bg); }
+body {
+  margin: 0; min-height: 100vh; background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-work-sans), "Work Sans", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; }
+
+/* Geometric shape decorations */
+.geo-circle { border-radius: 50%; }
+.geo-triangle {
+  width: 0; height: 0;
+  border-left: 20px solid transparent; border-right: 20px solid transparent;
+}
+
+/* Bauhaus card */
+.bauhaus-card {
+  background: #FFF; border: 2px solid var(--text);
+  border-radius: 4px; padding: 24px; transition: all 0.2s;
+}
+.bauhaus-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--yellow); }
+
+/* Bold pill */
+.bauhaus-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 18px;
+  border: 2px solid var(--text); background: #FFF;
+  font-family: var(--font-bebas), "Bebas Neue", sans-serif;
+  font-size: 14px; letter-spacing: 0.05em; color: var(--text);
+  cursor: pointer; transition: all 0.15s;
+}
+.bauhaus-pill:hover { background: var(--yellow); }
+.bauhaus-pill.active { background: var(--red); color: #FFF; border-color: var(--red); }
