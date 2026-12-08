@@ -1,8 +1,8 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Bebas_Neue, Work_Sans } from 'next/font/google';
-import { Shapes } from 'lucide-react';
+import { Shapes } from "@/components/icons";
 import './globals.css';
 
 const bebas = Bebas_Neue({
@@ -20,6 +20,12 @@ export const metadata: Metadata = {
   description: 'Temukan dan booking workshop kreatif di Jakarta.',
 };
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#F8F8F8',
+};
+
 const navItems = [
   { href: '/', label: 'Jelajah' },
   { href: '/create', label: 'Buat Workshop' },
@@ -30,6 +36,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="id" suppressHydrationWarning>
       <body className={`${bebas.variable} ${workSans.variable}`}>
+        <a href="#content" className="skip-link">Lewati ke konten utama</a>
         <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 py-5 sm:px-6">
           <header className="mb-8 flex items-center justify-between border-b-2 border-[#1A1A1A] pb-4">
             <Link href="/" className="flex items-center gap-3">
@@ -44,7 +51,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                 <p className="text-[11px] text-[#555]">Creative Workshops</p>
               </div>
             </Link>
-            <nav className="flex gap-2">
+            <nav aria-label="Navigasi utama" className="flex gap-2">
               {navItems.map((item) => (
                 <Link
                   key={item.href}
@@ -57,7 +64,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
               ))}
             </nav>
           </header>
-          <main className="flex-1">{children}</main>
+          <main id="content" tabIndex={-1} className="flex-1 outline-none">{children}</main>
         </div>
       </body>
     </html>

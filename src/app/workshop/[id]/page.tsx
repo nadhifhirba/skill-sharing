@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
-import { CalendarDays, Clock3, MapPin, ShieldCheck, Sparkles, UserRound } from 'lucide-react';
+import { use, useMemo, useState } from 'react';
+import { CalendarDays, Clock3, MapPin, ShieldCheck, Sparkles, UserRound } from "@/components/icons";
 import { useSkillStore } from '@/lib/store';
 
 const currency = new Intl.NumberFormat('id-ID', {
@@ -18,13 +18,14 @@ const dateFormatter = new Intl.DateTimeFormat('id-ID', {
   year: 'numeric',
 });
 
-export default function WorkshopDetailPage({ params }: { params: { id: string } }) {
-  const workshop = useSkillStore((state) => state.workshops.find((item) => item.id === params.id));
+export default function WorkshopDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const workshop = useSkillStore((state) => state.workshops.find((item) => item.id === id));
   const enrollWorkshop = useSkillStore((state) => state.enrollWorkshop);
   const bookings = useSkillStore((state) => state.bookings);
   const [feedback, setFeedback] = useState('');
 
-  const alreadyBooked = bookings.some((booking) => booking.workshopId === params.id);
+  const alreadyBooked = bookings.some((booking) => booking.workshopId === id);
   const remaining = useMemo(() => {
     if (!workshop) return 0;
     return workshop.maxParticipants - workshop.enrolled;

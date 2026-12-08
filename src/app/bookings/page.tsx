@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { CalendarDays, Clock3, MapPin, Ticket, Wallet } from 'lucide-react';
+import { CalendarDays, Clock3, MapPin, Ticket, Wallet } from "@/components/icons";
 import { useMemo } from 'react';
 import { useSkillStore } from '@/lib/store';
 

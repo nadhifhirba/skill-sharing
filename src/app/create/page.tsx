@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState, type FormEvent } from 'react';
-import { ArrowRight, CalendarDays, Clock3, MapPin, PlusCircle, Sparkles } from 'lucide-react';
+import { ArrowRight, CalendarDays, Clock3, MapPin, PlusCircle, Sparkles } from "@/components/icons";
 import { useRouter } from 'next/navigation';
 import { useSkillStore } from '@/lib/store';
 

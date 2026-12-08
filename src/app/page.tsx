@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { ArrowRight, CalendarDays, MapPin, Search, Star, Users } from 'lucide-react';
+import { ArrowRight, CalendarDays, MapPin, Search, Star, Users } from "@/components/icons";
 import { useSkillStore } from '@/lib/store';
 
 const currency = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
@@ -35,17 +35,17 @@ export default function HomePage() {
   return (
     <div className="space-y-10">
       {/* Hero */}
-      <section className="relative border-2 border-[#1A1A1A] bg-[#1E40AF] p-8 text-white sm:p-12">
+      <section className="rise-in relative border-2 border-[#1A1A1A] bg-[#1E40AF] p-8 text-white sm:p-12">
         <div className="absolute right-6 top-6 h-24 w-24 geo-circle bg-[#E03131]/40" />
         <div className="absolute bottom-6 right-32 h-16 w-16 geo-circle bg-[#F5D000]/30" />
         <div className="relative z-10 max-w-xl space-y-4">
-          <span className="inline-block border-2 border-white px-3 py-1 text-xs font-bold uppercase tracking-[0.2em]" style={{ fontFamily: "var(--font-bebas)" }}>
+          <span className="stamp-in inline-block border-2 border-white px-3 py-1 text-xs font-bold uppercase tracking-[0.2em]" style={{ fontFamily: "var(--font-bebas)" }}>
             Creative Workshop
           </span>
-          <h1 className="text-4xl leading-[1.05] sm:text-5xl" style={{ fontFamily: "var(--font-bebas)" }}>
+          <h2 className="text-4xl leading-[1.05] sm:text-5xl" style={{ fontFamily: "var(--font-bebas)" }}>
             Belajar skill baru dari{" "}
             <span style={{ color: "#F5D000" }}>kreator</span> terbaik
-          </h1>
+          </h2>
           <p className="text-sm text-blue-100">Temukan workshop kreatif di Jakarta. Booking langsung, belajar langsung.</p>
           <div className="relative max-w-sm">
             <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#1A1A1A]/40" />
