@@ -2,11 +2,9 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { ArrowRight, CalendarDays, MapPin, Search, Star, Users } from "@/components/icons";
-import { useSkillStore } from '@/lib/store';
-
-const currency = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
-const dateFmt = new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+import { Barcode, Stamp } from '@/components/ticket';
+import { clock, codeFor, dateParts, rupiah } from '@/lib/format';
+import { useSkillStore, type Workshop } from '@/lib/store';
 
 const sorts = [
   { value: 'date-asc', label: 'Terdekat' },
@@ -14,13 +12,64 @@ const sorts = [
   { value: 'price-desc', label: 'Termahal' },
 ] as const;
 
+type SortValue = (typeof sorts)[number]['value'];
+
+function HeroTicket({ workshop }: { workshop: Workshop }) {
+  const date = dateParts(workshop.date);
+  const seat = Math.min(workshop.enrolled + 1, workshop.maxParticipants);
+  const code = codeFor(workshop.id);
+
+  return (
+    <article className="ticket">
+      <div className="ticket-body">
+        <div className="ticket-top">
+          <p>Tiket kelas</p>
+          <p className="ticket-code">{code}</p>
+        </div>
+        <h2 className="ticket-class">{workshop.title}</h2>
+        <p className="ticket-mentor">{workshop.mentor}</p>
+        <dl className="ticket-facts">
+          <div className="fact">
+            <dt>Hari</dt>
+            <dd>{date.day}</dd>
+          </div>
+          <div className="fact">
+            <dt>Jam</dt>
+            <dd>{clock(workshop.time)} WIB</dd>
+          </div>
+          <div className="fact">
+            <dt>Kota</dt>
+            <dd>{workshop.location}</dd>
+          </div>
+        </dl>
+      </div>
+      <div className="ticket-stub">
+        <div>
+          <p className="seat-cap">Kursi</p>
+          <p className="seat-no">{seat}</p>
+        </div>
+        <div className="ticket-stub-bottom">
+          <Barcode value={code} />
+          <span className="barcode-code">{code}</span>
+          <Stamp>Tersedia</Stamp>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export default function HomePage() {
-  const workshops = useSkillStore((s) => s.workshops);
+  const workshops = useSkillStore((state) => state.workshops);
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('Semua');
-  const [sort, setSort] = useState<(typeof sorts)[number]['value']>('date-asc');
+  const [sort, setSort] = useState<SortValue>('date-asc');
 
   const cats = useMemo(() => ['Semua', ...new Set(workshops.map((w) => w.category))], [workshops]);
+
+  const next = useMemo(
+    () => [...workshops].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0],
+    [workshops],
+  );
 
   const filtered = useMemo(() => {
     let list = [...workshops];
@@ -32,81 +81,130 @@ export default function HomePage() {
     return list;
   }, [workshops, cat, q, sort]);
 
+  const reset = () => {
+    setQ('');
+    setCat('Semua');
+  };
+
   return (
-    <div className="space-y-10">
-      {/* Hero */}
-      <section className="rise-in relative border-2 border-[#1A1A1A] bg-[#1E40AF] p-8 text-white sm:p-12">
-        <div className="absolute right-6 top-6 h-24 w-24 geo-circle bg-[#E03131]/40" />
-        <div className="absolute bottom-6 right-32 h-16 w-16 geo-circle bg-[#F5D000]/30" />
-        <div className="relative z-10 max-w-xl space-y-4">
-          <span className="stamp-in inline-block border-2 border-white px-3 py-1 text-xs font-bold uppercase tracking-[0.2em]" style={{ fontFamily: "var(--font-bebas)" }}>
-            Creative Workshop
-          </span>
-          <h2 className="text-4xl leading-[1.05] sm:text-5xl" style={{ fontFamily: "var(--font-bebas)" }}>
-            Belajar skill baru dari{" "}
-            <span style={{ color: "#F5D000" }}>kreator</span> terbaik
-          </h2>
-          <p className="text-sm text-blue-100">Temukan workshop kreatif di Jakarta. Booking langsung, belajar langsung.</p>
-          <div className="relative max-w-sm">
-            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#1A1A1A]/40" />
-            <input
-              value={q} onChange={(e) => setQ(e.target.value)}
-              placeholder="Cari workshop..."
-              className="w-full rounded border-2 border-white bg-white py-2.5 pl-10 pr-4 text-sm text-[#1A1A1A] placeholder:text-[#999] focus:outline-none"
-            />
+    <>
+      <section className="hero">
+        <div className="hero-copy">
+          <h1 className="rise">Tiket kelas, kursi bernomor.</h1>
+          <p className="hero-sub rise">Pilih bengkel, pesan satu kursi, bawa tiketnya pulang.</p>
+          <div className="hero-actions rise">
+            <a className="btn" href="#jadwal">
+              Lihat kelas minggu ini
+            </a>
+            <span className="hero-note">{workshops.length} kelas dibuka</span>
           </div>
         </div>
+        {next ? (
+          <div className="hero-ticket rise">
+            <HeroTicket workshop={next} />
+          </div>
+        ) : null}
       </section>
 
-      {/* Category pills */}
-      <div className="flex flex-wrap gap-2">
-        {cats.map((c) => (
-          <button key={c} onClick={() => setCat(c)} className={`bauhaus-pill ${cat === c ? 'active' : ''}`}>
-            {c}
-          </button>
-        ))}
-      </div>
+      <section className="schedule" id="jadwal" aria-labelledby="jadwal-title">
+        <div className="section-head">
+          <h2 id="jadwal-title">Kelas terdekat</h2>
+          <span className="section-count">
+            {filtered.length} dari {workshops.length} kelas
+          </span>
+        </div>
 
-      {/* Sort + count */}
-      <div className="flex items-center justify-between">
-        <div className="flex gap-1.5">
-          {sorts.map((s) => (
-            <button key={s.value} onClick={() => setSort(s.value)} className={`bauhaus-pill text-xs ${sort === s.value ? 'active' : ''}`}>
-              {s.label}
+        <div className="filters">
+          <div className="field">
+            <label className="lbl" htmlFor="cari">
+              Cari kelas
+            </label>
+            <input
+              id="cari"
+              name="cari"
+              type="search"
+              autoComplete="off"
+              className="input"
+              value={q}
+              onChange={(event) => setQ(event.target.value)}
+              placeholder="Figma, rendang, kopi, batik"
+            />
+          </div>
+          <div className="field">
+            <span className="lbl" id="urut">
+              Urutkan
+            </span>
+            <div className="seg" role="group" aria-labelledby="urut">
+              {sorts.map((item, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  aria-pressed={sort === item.value}
+                  onClick={() => setSort(item.value)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="chips" role="group" aria-label="Kategori">
+          {cats.map((item, i) => (
+            <button
+              key={i}
+              type="button"
+              className="chip"
+              aria-pressed={cat === item}
+              onClick={() => setCat(item)}
+            >
+              {item}
             </button>
           ))}
         </div>
-        <span className="text-sm text-[#555]">{filtered.length} workshop</span>
-      </div>
 
-      {/* Workshop grid */}
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((w) => (
-          <Link key={w.id} href={`/workshop/${w.id}`} className="bauhaus-card group flex flex-col gap-3">
-            <div className="flex items-start justify-between">
-              <span className="border-2 border-[#1A1A1A] px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em]" style={{ fontFamily: "var(--font-bebas)" }}>
-                {w.category}
-              </span>
-              <span className="flex items-center gap-1 text-sm font-bold">
-                <Star size={12} fill="#F5D000" color="#F5D000" /> {(w.rating ?? 0).toFixed(1)}
-              </span>
-            </div>
-            <h3 className="text-lg font-bold leading-tight" style={{ fontFamily: "var(--font-bebas)" }}>
-              {w.title}
-            </h3>
-            <div className="flex flex-wrap gap-3 text-xs text-[#555]">
-              <span className="flex items-center gap-1"><CalendarDays size={11} />{dateFmt.format(new Date(w.date))}</span>
-              <span className="flex items-center gap-1"><MapPin size={11} />{w.location || 'Jakarta'}</span>
-            </div>
-            <div className="mt-auto flex items-center justify-between pt-2 border-t-2 border-[#1A1A1A]">
-              <span className="text-lg font-bold">{currency.format(w.price)}</span>
-              <span className="flex items-center gap-1 text-xs font-bold text-[#E03131] opacity-0 transition-opacity group-hover:opacity-100">
-                Detail <ArrowRight size={12} />
-              </span>
-            </div>
-          </Link>
-        ))}
-      </div>
-    </div>
+        {filtered.length ? (
+          <ol className="ledger">
+            {filtered.map((workshop, i) => {
+              const date = dateParts(workshop.date);
+              const left = workshop.maxParticipants - workshop.enrolled;
+              return (
+                <li key={i}>
+                  <Link href={`/workshop/${workshop.id}`} className="row">
+                    <span className="when">
+                      <time className="when-date" dateTime={workshop.date}>
+                        {date.short}
+                      </time>
+                      <span className="when-day">{date.day}</span>
+                      <span className="when-time">{clock(workshop.time)} WIB</span>
+                    </span>
+                    <span className="row-main">
+                      <span className="row-title">{workshop.title}</span>
+                      <span className="row-mentor">
+                        {workshop.mentor}, {workshop.location}
+                      </span>
+                    </span>
+                    <span className="row-stub">
+                      <span className="row-price">{rupiah(workshop.price)}</span>
+                      <span className="row-seats" data-tight={left <= 3}>
+                        {left > 0 ? `Sisa ${left} kursi` : 'Kuota penuh'}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        ) : (
+          <div className="empty">
+            <h2>Tidak ada kelas yang cocok</h2>
+            <p>Coba kata kunci lain, atau lihat semua kelas yang masih membuka kursi.</p>
+            <button type="button" className="btn-quiet" onClick={reset}>
+              Tampilkan semua kelas
+            </button>
+          </div>
+        )}
+      </section>
+    </>
   );
 }

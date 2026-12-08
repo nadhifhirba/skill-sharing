@@ -2,28 +2,16 @@
 
 import Link from 'next/link';
 import { use, useMemo, useState } from 'react';
-import { CalendarDays, Clock3, MapPin, ShieldCheck, Sparkles, UserRound } from "@/components/icons";
+import { Barcode, Stamp } from '@/components/ticket';
+import { clock, codeFor, dateParts, rupiah } from '@/lib/format';
 import { useSkillStore } from '@/lib/store';
-
-const currency = new Intl.NumberFormat('id-ID', {
-  style: 'currency',
-  currency: 'IDR',
-  maximumFractionDigits: 0,
-});
-
-const dateFormatter = new Intl.DateTimeFormat('id-ID', {
-  weekday: 'long',
-  day: '2-digit',
-  month: 'long',
-  year: 'numeric',
-});
 
 export default function WorkshopDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const workshop = useSkillStore((state) => state.workshops.find((item) => item.id === id));
   const enrollWorkshop = useSkillStore((state) => state.enrollWorkshop);
   const bookings = useSkillStore((state) => state.bookings);
-  const [feedback, setFeedback] = useState('');
+  const [feedback, setFeedback] = useState<{ ok: boolean; message: string } | null>(null);
 
   const alreadyBooked = bookings.some((booking) => booking.workshopId === id);
   const remaining = useMemo(() => {
@@ -33,107 +21,137 @@ export default function WorkshopDetailPage({ params }: { params: Promise<{ id: s
 
   if (!workshop) {
     return (
-      <div className="empty-state">
-        <div className="badge">Workshop tidak ditemukan</div>
-        <h2 className="section-title">Data yang kamu cari tidak tersedia.</h2>
-        <Link href="/" className="button">
-          Kembali ke jelajah
+      <div className="empty">
+        <h1>Tiket tidak ditemukan</h1>
+        <p>Kelas ini mungkin sudah dihapus, atau tautannya salah ketik.</p>
+        <Link href="/" className="btn-quiet">
+          Kembali ke jadwal
         </Link>
       </div>
     );
   }
 
+  const date = dateParts(workshop.date);
+  const held = bookings.find((booking) => booking.workshopId === id);
+  const seat = held?.seat ?? Math.min(workshop.enrolled + 1, workshop.maxParticipants);
+  const code = codeFor(workshop.id);
+  const stamp = alreadyBooked ? 'Masuk' : remaining > 0 ? 'Tersedia' : 'Penuh';
+
   const handleEnroll = () => {
     const result = enrollWorkshop(workshop.id);
-    setFeedback(result.message);
+    const booked = useSkillStore.getState().bookings.find((item) => item.workshopId === workshop.id);
+    setFeedback({
+      ok: result.success,
+      message: result.success && booked ? `Kursi ${booked.seat} tercatat.` : result.message,
+    });
   };
 
+  const buttonLabel = alreadyBooked ? 'Sudah dipesan' : remaining <= 0 ? 'Kuota penuh' : 'Pesan kursi';
+
   return (
-    <div className="detail-grid">
-      <section className="detail-hero">
-        <div className="detail-media" style={{ backgroundImage: `url(${workshop.image})` }} />
-        <div className="detail-content">
-          <div className="badge">{workshop.category}</div>
-          <h2 className="detail-title">{workshop.title}</h2>
-          <p className="detail-description">{workshop.description}</p>
-          <div className="stats-row">
-            <div className="metric">
-              <strong>{currency.format(workshop.price)}</strong>
-              Harga tiket
-            </div>
-            <div className="metric">
-              <strong>{remaining}</strong>
-              Sisa kursi
-            </div>
-            <div className="metric">
-              <strong>{workshop.duration}m</strong>
-              Durasi
-            </div>
+    <div className="detail">
+      <Link href="/" className="back">
+        Semua kelas
+      </Link>
+
+      <article className="ticket ticket--detail">
+        <img
+          className="ticket-photo"
+          src={workshop.image}
+          alt=""
+          width={600}
+          height={400}
+          loading="eager"
+        />
+        <div className="ticket-body">
+          <div className="ticket-top">
+            <p>{workshop.category}</p>
+            <p className="ticket-code">{code}</p>
           </div>
-          <div className="detail-footer">
-            <button className="button" onClick={handleEnroll} disabled={remaining <= 0 || alreadyBooked}>
-              {alreadyBooked ? 'Sudah booking' : remaining <= 0 ? 'Kuota penuh' : 'Daftar sekarang'}
-            </button>
-            <div className={remaining <= 3 ? 'warning' : 'success'}>Tersisa {remaining} slot</div>
-          </div>
-          {feedback ? <p className={feedback.includes('berhasil') ? 'success' : 'warning'}>{feedback}</p> : null}
+          <h1 className="ticket-class">{workshop.title}</h1>
+          <p className="ticket-mentor">{workshop.mentor}</p>
+          <dl className="ticket-facts">
+            <div className="fact">
+              <dt>Hari</dt>
+              <dd>{date.long}</dd>
+            </div>
+            <div className="fact">
+              <dt>Jam</dt>
+              <dd>{clock(workshop.time)} WIB</dd>
+            </div>
+            <div className="fact">
+              <dt>Tempat</dt>
+              <dd>{workshop.location}</dd>
+            </div>
+            <div className="fact">
+              <dt>Durasi</dt>
+              <dd>{workshop.duration} menit</dd>
+            </div>
+          </dl>
         </div>
-      </section>
+        <div className="ticket-stub">
+          <div>
+            <p className="seat-cap">Kursi</p>
+            <p className="seat-no">{seat}</p>
+          </div>
+          <div className="ticket-stub-bottom">
+            <Barcode value={code} />
+            <span className="barcode-code">{code}</span>
+            <Stamp>{stamp}</Stamp>
+          </div>
+        </div>
+      </article>
 
-      <section className="grid" style={{ gap: 16 }}>
-        <article className="detail-card">
-          <div className="detail-body">
-            <div className="badge">Info mentor</div>
-            <h3 className="section-title">{workshop.mentor}</h3>
-            <p className="muted">
-              Mentor berpengalaman yang siap membimbing kamu dari dasar sampai praktik langsung.
+      <div className="detail-body">
+        <div className="detail-copy">
+          <p className="detail-lede">{workshop.description}</p>
+          <dl className="detail-dl">
+            <div>
+              <dt>Kategori</dt>
+              <dd>{workshop.category}</dd>
+            </div>
+            <div>
+              <dt>Kursi terisi</dt>
+              <dd>
+                {workshop.enrolled} dari {workshop.maxParticipants}
+              </dd>
+            </div>
+          </dl>
+          <ul className="tags">
+            {workshop.tags.map((tag, i) => (
+              <li key={i} className="tag">
+                {tag}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="detail-buy">
+          <div className="price-line">
+            <span className="price-figure">{rupiah(workshop.price)}</span>
+            <span className="seats-left" data-tight={remaining <= 3}>
+              {remaining > 0 ? `Sisa ${remaining} kursi` : 'Kuota penuh'}
+            </span>
+          </div>
+          <button
+            type="button"
+            className="btn"
+            onClick={handleEnroll}
+            disabled={remaining <= 0 || alreadyBooked}
+          >
+            {buttonLabel}
+          </button>
+          <p className="buy-note">
+            Tanpa pembayaran online. Kursi tercatat di perangkat ini dan tiketnya langsung terbit.
+          </p>
+          {feedback ? (
+            <p className="notice" data-kind={feedback.ok ? 'ok' : 'error'} role="status">
+              <strong>{feedback.message}</strong>
+              {feedback.ok ? <Link href="/bookings">Buka tiket saya</Link> : null}
             </p>
-            <div className="meta-row">
-              <span className="card-meta">
-                <UserRound size={14} />
-                Mentor
-              </span>
-              <span className="card-meta">
-                <ShieldCheck size={14} />
-                Kurasi tim skill sharing
-              </span>
-            </div>
-          </div>
-        </article>
-
-        <article className="detail-card">
-          <div className="detail-body">
-            <div className="badge">Jadwal workshop</div>
-            <div className="meta-row">
-              <span className="card-meta">
-                <CalendarDays size={14} />
-                {dateFormatter.format(new Date(workshop.date))}
-              </span>
-              <span className="card-meta">
-                <Clock3 size={14} />
-                {workshop.time} WIB
-              </span>
-              <span className="card-meta">
-                <MapPin size={14} />
-                {workshop.location}
-              </span>
-            </div>
-            <div className="meta-row">
-              <span className="card-meta">
-                <Sparkles size={14} />
-                Maks {workshop.maxParticipants} peserta
-              </span>
-            </div>
-            <div className="tags-row">
-              {workshop.tags.map((tag) => (
-                <span key={tag} className="pill">
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </div>
-        </article>
-      </section>
+          ) : null}
+        </div>
+      </div>
     </div>
   );
 }

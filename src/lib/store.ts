@@ -33,6 +33,7 @@ export type Booking = {
   time: string;
   location: string;
   bookedAt: string;
+  seat?: number;
 };
 
 export type WorkshopInput = Omit<
@@ -91,6 +92,7 @@ export const useSkillStore = create<SkillStore>()(
           time: workshop.time,
           location: workshop.location,
           bookedAt: new Date().toISOString(),
+          seat: workshop.enrolled + 1,
         };
 
         set((state) => ({
