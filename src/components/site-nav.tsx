@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useSkillStore } from '@/lib/store';
 
 const items = [
   { href: '/', label: 'Jelajah' },
@@ -11,6 +12,7 @@ const items = [
 
 export function SiteNav() {
   const pathname = usePathname();
+  const held = useSkillStore((state) => state.bookings.length);
   return (
     <nav className="nav" aria-label="Navigasi utama">
       {items.map((item) => {
@@ -23,6 +25,7 @@ export function SiteNav() {
             aria-current={current ? 'page' : undefined}
           >
             {item.label}
+            {item.href === '/bookings' && held > 0 ? <span className="nav-count">{held}</span> : null}
           </Link>
         );
       })}

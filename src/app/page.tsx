@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { Barcode, Stamp } from '@/components/ticket';
-import { clock, codeFor, dateParts, rupiah } from '@/lib/format';
+import { TearStub } from '@/components/ticket';
+import { clock, codeFor, dateParts } from '@/lib/format';
 import { useSkillStore, type Workshop } from '@/lib/store';
 
 const sorts = [
@@ -14,46 +14,35 @@ const sorts = [
 
 type SortValue = (typeof sorts)[number]['value'];
 
-function HeroTicket({ workshop }: { workshop: Workshop }) {
+function TicketCard({ workshop }: { workshop: Workshop }) {
   const date = dateParts(workshop.date);
-  const seat = Math.min(workshop.enrolled + 1, workshop.maxParticipants);
-  const code = codeFor(workshop.id);
-
   return (
-    <article className="ticket">
-      <div className="ticket-body">
-        <div className="ticket-top">
-          <p>Tiket kelas</p>
-          <p className="ticket-code">{code}</p>
+    <article className="tk">
+      <div className="tk-top">
+        <div className="tk-meta">
+          <span>{workshop.category}</span>
+          <span className="fig">{codeFor(workshop.id)}</span>
         </div>
-        <h2 className="ticket-class">{workshop.title}</h2>
-        <p className="ticket-mentor">{workshop.mentor}</p>
-        <dl className="ticket-facts">
-          <div className="fact">
-            <dt>Hari</dt>
-            <dd>{date.day}</dd>
-          </div>
-          <div className="fact">
-            <dt>Jam</dt>
-            <dd>{clock(workshop.time)} WIB</dd>
-          </div>
-          <div className="fact">
-            <dt>Kota</dt>
-            <dd>{workshop.location}</dd>
-          </div>
-        </dl>
+        <p className="tk-date">
+          <time dateTime={workshop.date}>
+            <span className="tk-num">{date.num}</span> {date.mon}
+          </time>
+        </p>
+        <p className="tk-when">
+          {date.day}, {clock(workshop.time)} WIB
+        </p>
+        <h2 className="tk-title">
+          <Link href={`/workshop/${workshop.id}`} className="tk-link">
+            {workshop.title}
+          </Link>
+        </h2>
+        <p className="tk-who">
+          {workshop.mentor}
+          <br />
+          {workshop.location}
+        </p>
       </div>
-      <div className="ticket-stub">
-        <div>
-          <p className="seat-cap">Kursi</p>
-          <p className="seat-no">{seat}</p>
-        </div>
-        <div className="ticket-stub-bottom">
-          <Barcode value={code} />
-          <span className="barcode-code">{code}</span>
-          <Stamp>Tersedia</Stamp>
-        </div>
-      </div>
+      <TearStub workshop={workshop} />
     </article>
   );
 }
@@ -66,15 +55,10 @@ export default function HomePage() {
 
   const cats = useMemo(() => ['Semua', ...new Set(workshops.map((w) => w.category))], [workshops]);
 
-  const next = useMemo(
-    () => [...workshops].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0],
-    [workshops],
-  );
-
   const filtered = useMemo(() => {
     let list = [...workshops];
     if (cat !== 'Semua') list = list.filter((w) => w.category === cat);
-    if (q.trim()) list = list.filter((w) => w.title.toLowerCase().includes(q.toLowerCase()));
+    if (q.trim()) list = list.filter((w) => w.title.toLowerCase().includes(q.trim().toLowerCase()));
     if (sort === 'date-asc') list.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
     if (sort === 'price-asc') list.sort((a, b) => a.price - b.price);
     if (sort === 'price-desc') list.sort((a, b) => b.price - a.price);
@@ -89,36 +73,21 @@ export default function HomePage() {
   return (
     <>
       <section className="hero">
-        <div className="hero-copy">
-          <h1 className="rise">Tiket kelas, kursi bernomor.</h1>
-          <p className="hero-sub rise">Pilih bengkel, pesan satu kursi, bawa tiketnya pulang.</p>
-          <div className="hero-actions rise">
-            <a className="btn" href="#jadwal">
-              Lihat kelas minggu ini
-            </a>
-            <span className="hero-note">{workshops.length} kelas dibuka</span>
-          </div>
+        <h1 className="rise">Tirai naik. Kursimu menunggu.</h1>
+        <div className="hero-side rise">
+          <p>
+            {workshops.length} kelas sampai akhir Desember. Sobek satu stub, kursinya jadi milikmu.
+          </p>
+          <a className="btn" href="#jadwal">
+            Pilih tiketmu
+          </a>
         </div>
-        {next ? (
-          <div className="hero-ticket rise">
-            <HeroTicket workshop={next} />
-          </div>
-        ) : null}
       </section>
 
-      <section className="schedule" id="jadwal" aria-labelledby="jadwal-title">
-        <div className="section-head">
-          <h2 id="jadwal-title">Kelas terdekat</h2>
-          <span className="section-count">
-            {filtered.length} dari {workshops.length} kelas
-          </span>
-        </div>
-
-        <div className="filters">
-          <div className="field">
-            <label className="lbl" htmlFor="cari">
-              Cari kelas
-            </label>
+      <section className="board" id="jadwal" aria-label="Jadwal kelas">
+        <div className="controls">
+          <label className="field" htmlFor="cari">
+            <span className="lbl">Cari kelas</span>
             <input
               id="cari"
               name="cari"
@@ -129,15 +98,15 @@ export default function HomePage() {
               onChange={(event) => setQ(event.target.value)}
               placeholder="Figma, rendang, kopi, batik"
             />
-          </div>
+          </label>
           <div className="field">
             <span className="lbl" id="urut">
               Urutkan
             </span>
             <div className="seg" role="group" aria-labelledby="urut">
-              {sorts.map((item, i) => (
+              {sorts.map((item) => (
                 <button
-                  key={i}
+                  key={item.value}
                   type="button"
                   aria-pressed={sort === item.value}
                   onClick={() => setSort(item.value)}
@@ -150,9 +119,9 @@ export default function HomePage() {
         </div>
 
         <div className="chips" role="group" aria-label="Kategori">
-          {cats.map((item, i) => (
+          {cats.map((item) => (
             <button
-              key={i}
+              key={item}
               type="button"
               className="chip"
               aria-pressed={cat === item}
@@ -164,41 +133,17 @@ export default function HomePage() {
         </div>
 
         {filtered.length ? (
-          <ol className="ledger">
-            {filtered.map((workshop, i) => {
-              const date = dateParts(workshop.date);
-              const left = workshop.maxParticipants - workshop.enrolled;
-              return (
-                <li key={i}>
-                  <Link href={`/workshop/${workshop.id}`} className="row">
-                    <span className="when">
-                      <time className="when-date" dateTime={workshop.date}>
-                        {date.short}
-                      </time>
-                      <span className="when-day">{date.day}</span>
-                      <span className="when-time">{clock(workshop.time)} WIB</span>
-                    </span>
-                    <span className="row-main">
-                      <span className="row-title">{workshop.title}</span>
-                      <span className="row-mentor">
-                        {workshop.mentor}, {workshop.location}
-                      </span>
-                    </span>
-                    <span className="row-stub">
-                      <span className="row-price">{rupiah(workshop.price)}</span>
-                      <span className="row-seats" data-tight={left <= 3}>
-                        {left > 0 ? `Sisa ${left} kursi` : 'Kuota penuh'}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
+          <ol className="rail">
+            {filtered.map((workshop) => (
+              <li key={workshop.id}>
+                <TicketCard workshop={workshop} />
+              </li>
+            ))}
           </ol>
         ) : (
           <div className="empty">
-            <h2>Tidak ada kelas yang cocok</h2>
-            <p>Coba kata kunci lain, atau lihat semua kelas yang masih membuka kursi.</p>
+            <h2>Tidak ada kursi yang cocok</h2>
+            <p>Coba kata kunci lain, atau tampilkan semua kelas yang kursinya masih terbuka.</p>
             <button type="button" className="btn-quiet" onClick={reset}>
               Tampilkan semua kelas
             </button>

@@ -1,29 +1,26 @@
 'use client';
 
 import Link from 'next/link';
-import { use, useMemo, useState } from 'react';
-import { Barcode, Stamp } from '@/components/ticket';
-import { clock, codeFor, dateParts, rupiah } from '@/lib/format';
+import { use } from 'react';
+import { BuyBar, TearStub } from '@/components/ticket';
+import { clock, codeFor, dateParts } from '@/lib/format';
 import { useSkillStore } from '@/lib/store';
+
+const steps = [
+  'Sobek stub di samping. Satu kursi langsung jadi milikmu, nomornya mengikuti urutan sobekan.',
+  'Bayar langsung ke mentor di lokasi, tunai atau transfer. Tidak ada tagihan online.',
+  'Datang 15 menit lebih awal dan tunjukkan tiketmu dari menu Tiket saya.',
+];
 
 export default function WorkshopDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const workshop = useSkillStore((state) => state.workshops.find((item) => item.id === id));
-  const enrollWorkshop = useSkillStore((state) => state.enrollWorkshop);
-  const bookings = useSkillStore((state) => state.bookings);
-  const [feedback, setFeedback] = useState<{ ok: boolean; message: string } | null>(null);
-
-  const alreadyBooked = bookings.some((booking) => booking.workshopId === id);
-  const remaining = useMemo(() => {
-    if (!workshop) return 0;
-    return workshop.maxParticipants - workshop.enrolled;
-  }, [workshop]);
 
   if (!workshop) {
     return (
       <div className="empty">
         <h1>Tiket tidak ditemukan</h1>
-        <p>Kelas ini mungkin sudah dihapus, atau tautannya salah ketik.</p>
+        <p>Kelas ini mungkin sudah ditutup, atau tautannya salah ketik.</p>
         <Link href="/" className="btn-quiet">
           Kembali ke jadwal
         </Link>
@@ -32,21 +29,6 @@ export default function WorkshopDetailPage({ params }: { params: Promise<{ id: s
   }
 
   const date = dateParts(workshop.date);
-  const held = bookings.find((booking) => booking.workshopId === id);
-  const seat = held?.seat ?? Math.min(workshop.enrolled + 1, workshop.maxParticipants);
-  const code = codeFor(workshop.id);
-  const stamp = alreadyBooked ? 'Masuk' : remaining > 0 ? 'Tersedia' : 'Penuh';
-
-  const handleEnroll = () => {
-    const result = enrollWorkshop(workshop.id);
-    const booked = useSkillStore.getState().bookings.find((item) => item.workshopId === workshop.id);
-    setFeedback({
-      ok: result.success,
-      message: result.success && booked ? `Kursi ${booked.seat} tercatat.` : result.message,
-    });
-  };
-
-  const buttonLabel = alreadyBooked ? 'Sudah dipesan' : remaining <= 0 ? 'Kuota penuh' : 'Pesan kursi';
 
   return (
     <div className="detail">
@@ -54,104 +36,64 @@ export default function WorkshopDetailPage({ params }: { params: Promise<{ id: s
         Semua kelas
       </Link>
 
-      <article className="ticket ticket--detail">
-        <img
-          className="ticket-photo"
-          src={workshop.image}
-          alt=""
-          width={600}
-          height={400}
-          loading="eager"
-        />
-        <div className="ticket-body">
-          <div className="ticket-top">
-            <p>{workshop.category}</p>
-            <p className="ticket-code">{code}</p>
+      <article className="tk tk--wide">
+        <div className="tk-top">
+          <div className="tk-photo-wrap">
+            <img className="tk-photo" src={workshop.image} alt="" width={1200} height={600} loading="eager" />
           </div>
-          <h1 className="ticket-class">{workshop.title}</h1>
-          <p className="ticket-mentor">{workshop.mentor}</p>
-          <dl className="ticket-facts">
-            <div className="fact">
+          <div className="tk-meta">
+            <span>{workshop.category}</span>
+            <span className="fig">{codeFor(workshop.id)}</span>
+          </div>
+          <h1 className="tk-title">{workshop.title}</h1>
+          <p className="tk-who">Dipandu {workshop.mentor}</p>
+          <dl className="tk-facts">
+            <div>
               <dt>Hari</dt>
               <dd>{date.long}</dd>
             </div>
-            <div className="fact">
+            <div>
               <dt>Jam</dt>
               <dd>{clock(workshop.time)} WIB</dd>
             </div>
-            <div className="fact">
+            <div>
               <dt>Tempat</dt>
               <dd>{workshop.location}</dd>
             </div>
-            <div className="fact">
+            <div>
               <dt>Durasi</dt>
               <dd>{workshop.duration} menit</dd>
             </div>
           </dl>
         </div>
-        <div className="ticket-stub">
-          <div>
-            <p className="seat-cap">Kursi</p>
-            <p className="seat-no">{seat}</p>
-          </div>
-          <div className="ticket-stub-bottom">
-            <Barcode value={code} />
-            <span className="barcode-code">{code}</span>
-            <Stamp>{stamp}</Stamp>
-          </div>
-        </div>
+        <TearStub workshop={workshop} />
       </article>
 
       <div className="detail-body">
         <div className="detail-copy">
+          <h2>Isi kelasnya</h2>
           <p className="detail-lede">{workshop.description}</p>
-          <dl className="detail-dl">
-            <div>
-              <dt>Kategori</dt>
-              <dd>{workshop.category}</dd>
-            </div>
-            <div>
-              <dt>Kursi terisi</dt>
-              <dd>
-                {workshop.enrolled} dari {workshop.maxParticipants}
-              </dd>
-            </div>
-          </dl>
           <ul className="tags">
-            {workshop.tags.map((tag, i) => (
-              <li key={i} className="tag">
+            {workshop.tags.map((tag) => (
+              <li key={tag} className="tag">
                 {tag}
               </li>
             ))}
           </ul>
         </div>
-
-        <div className="detail-buy">
-          <div className="price-line">
-            <span className="price-figure">{rupiah(workshop.price)}</span>
-            <span className="seats-left" data-tight={remaining <= 3}>
-              {remaining > 0 ? `Sisa ${remaining} kursi` : 'Kuota penuh'}
-            </span>
-          </div>
-          <button
-            type="button"
-            className="btn"
-            onClick={handleEnroll}
-            disabled={remaining <= 0 || alreadyBooked}
-          >
-            {buttonLabel}
-          </button>
-          <p className="buy-note">
-            Tanpa pembayaran online. Kursi tercatat di perangkat ini dan tiketnya langsung terbit.
+        <div className="detail-how">
+          <h2>Cara kerjanya</h2>
+          <ol className="steps">
+            {steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+          <p className="detail-fill">
+            {workshop.enrolled} dari {workshop.maxParticipants} kursi sudah terjual.
           </p>
-          {feedback ? (
-            <p className="notice" data-kind={feedback.ok ? 'ok' : 'error'} role="status">
-              <strong>{feedback.message}</strong>
-              {feedback.ok ? <Link href="/bookings">Buka tiket saya</Link> : null}
-            </p>
-          ) : null}
         </div>
       </div>
+      <BuyBar workshop={workshop} />
     </div>
   );
 }

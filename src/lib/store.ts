@@ -69,16 +69,16 @@ export const useSkillStore = create<SkillStore>()(
         const workshop = get().workshops.find((item) => item.id === workshopId);
 
         if (!workshop) {
-          return { success: false, message: 'Workshop tidak ditemukan.' };
+          return { success: false, message: 'Kelas tidak ditemukan.' };
         }
 
         const alreadyBooked = get().bookings.some((booking) => booking.workshopId === workshopId);
         if (alreadyBooked) {
-          return { success: false, message: 'Kamu sudah terdaftar di workshop ini.' };
+          return { success: false, message: 'Kamu sudah memegang tiket kelas ini.' };
         }
 
         if (workshop.enrolled >= workshop.maxParticipants) {
-          return { success: false, message: 'Kuota workshop sudah penuh.' };
+          return { success: false, message: 'Semua kursi kelas ini sudah terjual.' };
         }
 
         const booking: Booking = {
@@ -102,7 +102,7 @@ export const useSkillStore = create<SkillStore>()(
           bookings: [booking, ...state.bookings],
         }));
 
-        return { success: true, message: 'Pendaftaran berhasil disimpan.' };
+        return { success: true, message: 'Stub tersobek, kursimu aman.' };
       },
       createWorkshop: (workshop) => {
         const id = createId(workshop.title);
@@ -120,7 +120,9 @@ export const useSkillStore = create<SkillStore>()(
       },
     }),
     {
-      name: 'skill-sharing-marketplace',
+      name: 'kelas-tiket',
+      version: 1,
+      skipHydration: true,
       storage: createJSONStorage(() => localStorage),
     },
   ),

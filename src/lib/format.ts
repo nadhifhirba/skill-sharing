@@ -5,11 +5,10 @@ const rp = new Intl.NumberFormat('id-ID', {
 });
 
 const dayFmt = new Intl.DateTimeFormat('id-ID', { weekday: 'long' });
-const shortFmt = new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short' });
-const longFmt = new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
-const stampFmt = new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+const shortFmt = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short' });
+const longFmt = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 const momentFmt = new Intl.DateTimeFormat('id-ID', {
-  day: '2-digit',
+  day: 'numeric',
   month: 'short',
   year: 'numeric',
   hour: '2-digit',
@@ -20,11 +19,12 @@ export const rupiah = (value: number) => rp.format(value).replace(/\s+/g, '\u00a
 
 export function dateParts(iso: string) {
   const date = new Date(iso);
+  const [num, mon] = shortFmt.format(date).split(' ');
   return {
     day: dayFmt.format(date),
-    short: shortFmt.format(date),
+    num,
+    mon,
     long: longFmt.format(date),
-    stamp: stampFmt.format(date),
   };
 }
 
@@ -38,6 +38,6 @@ export function codeFor(seed: string) {
     hash ^= seed.charCodeAt(i);
     hash = Math.imul(hash, 16777619);
   }
-  const digits = Math.abs(hash) % 9999;
-  return `SS 26 ${String(digits).padStart(4, '0')}`;
+  const digits = (hash >>> 0) % 10000;
+  return `KLS-${String(digits).padStart(4, '0')}`;
 }

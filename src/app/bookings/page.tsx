@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { useMemo } from 'react';
-import { Barcode, Stamp } from '@/components/ticket';
 import { clock, codeFor, dateParts, moment, rupiah } from '@/lib/format';
 import { useSkillStore } from '@/lib/store';
 
@@ -21,7 +20,7 @@ export default function BookingsPage() {
               <dd>{bookings.length}</dd>
             </div>
             <div>
-              <dt>Nilai tiket</dt>
+              <dt>Dibayar di lokasi</dt>
               <dd>{rupiah(total)}</dd>
             </div>
           </dl>
@@ -30,47 +29,51 @@ export default function BookingsPage() {
 
       {bookings.length ? (
         <ul className="ticket-list">
-          {bookings.map((booking, i) => {
+          {bookings.map((booking) => {
             const date = dateParts(booking.date);
-            const code = codeFor(booking.id);
             return (
-              <li key={i}>
-                <article className="ticket issued">
-                  <div className="ticket-body">
-                    <div className="ticket-top">
-                      <p>{booking.category}</p>
-                      <p className="ticket-code">{code}</p>
+              <li key={booking.id}>
+                <article className="tk tk--wide">
+                  <div className="tk-top">
+                    <div className="tk-meta">
+                      <span>{booking.category}</span>
+                      <span className="fig">{codeFor(booking.id)}</span>
                     </div>
-                    <h2 className="ticket-class">{booking.title}</h2>
-                    <p className="ticket-mentor">{booking.mentor}</p>
-                    <dl className="ticket-facts">
-                      <div className="fact">
+                    <h2 className="tk-title">
+                      <Link href={`/workshop/${booking.workshopId}`} className="tk-link">
+                        {booking.title}
+                      </Link>
+                    </h2>
+                    <p className="tk-who">Dipandu {booking.mentor}</p>
+                    <dl className="tk-facts">
+                      <div>
                         <dt>Hari</dt>
-                        <dd>{date.day}</dd>
+                        <dd>
+                          {date.day}, {date.long}
+                        </dd>
                       </div>
-                      <div className="fact">
+                      <div>
                         <dt>Jam</dt>
                         <dd>{clock(booking.time)} WIB</dd>
                       </div>
-                      <div className="fact">
+                      <div>
                         <dt>Tempat</dt>
                         <dd>{booking.location}</dd>
                       </div>
+                      <div>
+                        <dt>Disobek</dt>
+                        <dd>{moment(booking.bookedAt)}</dd>
+                      </div>
                     </dl>
-                    <div className="issued-foot">
-                      <span className="issued-price">{rupiah(booking.price)}</span>
-                      <span className="ticket-mentor">Dipesan {moment(booking.bookedAt)}</span>
-                    </div>
                   </div>
-                  <div className="ticket-stub">
-                    <div>
-                      <p className="seat-cap">Kursi</p>
-                      <p className="seat-no">{booking.seat ?? '-'}</p>
+                  <div className="stub" data-held="true">
+                    <div className="stub-seat">
+                      <span className="stub-cap">Kursi</span>
+                      <span className="stub-no">{booking.seat ?? '-'}</span>
                     </div>
-                    <div className="ticket-stub-bottom">
-                      <Barcode value={code} />
-                      <span className="barcode-code">{code}</span>
-                      <Stamp>Masuk</Stamp>
+                    <div className="stub-info">
+                      <span className="stub-price">{rupiah(booking.price)}</span>
+                      <span className="stub-left">Bayar di lokasi</span>
                     </div>
                   </div>
                 </article>
@@ -79,11 +82,11 @@ export default function BookingsPage() {
           })}
         </ul>
       ) : (
-        <div className="empty">
+        <div className="empty empty--ticket">
           <h2>Belum ada tiket</h2>
-          <p>Tiket muncul di sini begitu kamu memesan satu kursi di sebuah kelas.</p>
+          <p>Kursi pertamamu menunggu. Sobek satu stub di halaman kelas dan tiketnya muncul di sini.</p>
           <Link href="/" className="btn-quiet">
-            Jelajah kelas
+            Pilih kelas
           </Link>
         </div>
       )}

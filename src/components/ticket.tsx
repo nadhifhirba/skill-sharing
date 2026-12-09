@@ -1,38 +1,93 @@
-import type { ReactNode } from 'react';
+'use client';
 
-function bars(value: string) {
-  const seed = Array.from(value).map((char) => char.charCodeAt(0));
-  const source = seed.length ? seed : [83];
-  const rects: { x: number; w: number }[] = [];
-  let x = 0;
-  for (let i = 0; i < 46; i += 1) {
-    const code = source[i % source.length] + i * 7;
-    const width = 1 + (code % 3);
-    const gap = 1 + ((code >> 2) % 2);
-    rects.push({ x, w: width });
-    x += width + gap;
-  }
-  return { rects, width: x };
-}
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { rupiah } from '@/lib/format';
+import { useSkillStore, type Workshop } from '@/lib/store';
 
-export function Barcode({ value }: { value: string }) {
-  const { rects, width } = bars(value);
+const TEAR_MS = 800;
+
+export function TearStub({ workshop }: { workshop: Workshop }) {
+  const held = useSkillStore((state) => state.bookings.find((item) => item.workshopId === workshop.id));
+  const enroll = useSkillStore((state) => state.enrollWorkshop);
+  const [error, setError] = useState('');
+  const [ghost, setGhost] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
+
+  const left = workshop.maxParticipants - workshop.enrolled;
+  const full = !held && left <= 0;
+  const seat = held?.seat ?? Math.min(workshop.enrolled + 1, workshop.maxParticipants);
+
+  const tear = () => {
+    const result = enroll(workshop.id);
+    if (!result.success) {
+      setError(result.message);
+      return;
+    }
+    setError('');
+    setGhost(true);
+    timer.current = setTimeout(() => setGhost(false), TEAR_MS);
+  };
+
+  const status = held
+    ? `Kursi ${seat} milikmu`
+    : left > 0
+      ? `Sisa ${left} kursi`
+      : `Terjual ${workshop.enrolled} dari ${workshop.maxParticipants}`;
+
   return (
-    <svg
-      className="barcode"
-      viewBox={`0 0 ${width} 44`}
-      preserveAspectRatio="none"
-      fill="currentColor"
-      aria-hidden="true"
-      focusable="false"
-    >
-      {rects.map((bar) => (
-        <rect key={bar.x} x={bar.x} y="0" width={bar.w} height="44" />
-      ))}
-    </svg>
+    <div className="stub" data-held={held ? 'true' : undefined} data-full={full ? 'true' : undefined}>
+      <div className="stub-seat">
+        <span className="stub-cap">{held ? 'Kursimu' : 'Kursi no.'}</span>
+        <span className="stub-no">{full ? '-' : seat}</span>
+      </div>
+      <div className="stub-info">
+        <span className="stub-price">{rupiah(workshop.price)}</span>
+        <span className="stub-left" data-tight={!held && left > 0 && left <= 3} role="status">
+          {status}
+        </span>
+      </div>
+      {held ? (
+        <Link href="/bookings" className="tear tear--done">
+          Buka tiket saya
+        </Link>
+      ) : (
+        <button type="button" className="tear" onClick={tear} disabled={full}>
+          {full ? 'Kursi habis' : 'Sobek untuk pesan'}
+        </button>
+      )}
+      {error ? (
+        <p className="stub-err" role="alert">
+          {error}
+        </p>
+      ) : null}
+      {ghost ? (
+        <div className="stub-ghost" aria-hidden="true">
+          <span className="stub-cap">Kursi</span>
+          <span className="stub-no">{seat}</span>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
-export function Stamp({ children }: { children: ReactNode }) {
-  return <span className="stamp">{children}</span>;
+export function BuyBar({ workshop }: { workshop: Workshop }) {
+  const held = useSkillStore((state) => state.bookings.some((item) => item.workshopId === workshop.id));
+  const enroll = useSkillStore((state) => state.enrollWorkshop);
+  if (held || workshop.enrolled >= workshop.maxParticipants) return null;
+  return (
+    <div className="buybar">
+      <span className="buybar-price">{rupiah(workshop.price)}</span>
+      <button type="button" className="tear" onClick={() => enroll(workshop.id)}>
+        Sobek untuk pesan
+      </button>
+    </div>
+  );
 }
