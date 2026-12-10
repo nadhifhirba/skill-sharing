@@ -15,16 +15,21 @@ const momentFmt = new Intl.DateTimeFormat('id-ID', {
   minute: '2-digit',
 });
 
+export const TODAY = '2026-12-10';
+export const TODAY_LABEL = 'Kamis, 10 Des 2026';
+
 export const rupiah = (value: number) => rp.format(value).replace(/\s+/g, '\u00a0');
 
 export function dateParts(iso: string) {
   const date = new Date(iso);
   const [num, mon] = shortFmt.format(date).split(' ');
+  const short = `${num} ${mon}`;
   return {
     day: dayFmt.format(date),
     num,
     mon,
-    long: longFmt.format(date),
+    short,
+    long: longFmt.format(date).replace(/ /g, ' '),
   };
 }
 
