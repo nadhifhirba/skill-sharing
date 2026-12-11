@@ -254,6 +254,7 @@ a { color: inherit; }
 .band-title { word-spacing: 0.12em; font-family: var(--font-display); font-weight: 700; font-size: 2.25rem; line-height: 1.05; letter-spacing: -0.02em; text-wrap: balance; margin-bottom: 6px; }
 .band-link { text-decoration: none; display: inline-block; }
 .band-link::after { content: ""; position: absolute; inset: 0 350px 0 0; }
+.band :is(a, button, input, select, textarea, summary):not(.band-link) { position: relative; z-index: 1; }
 .band-link:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .band-when { font-size: var(--text-md); font-weight: 700; }
 .band-dot { display: inline-block; width: 6px; height: 6px; margin: 0 12px; background: currentColor; vertical-align: middle; }
