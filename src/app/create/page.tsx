@@ -2,7 +2,8 @@
 
 import { useMemo, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { clock, dateParts, dayLabel, fromDMY, maskDMY, rupiah } from '@/lib/format';
+import { clock, dateParts, dayLabel, daysInMonth, fromDMY, groupDigits, maskDMY, maskHM, monthName, rupiah, startsAt, toHM, zones, type Zone } from '@/lib/format';
+import { useNow } from '@/lib/today';
 import { useTodayWIB } from '@/lib/today';
 import { useSkillStore } from '@/lib/store';
 
@@ -18,6 +19,7 @@ const initial = {
   maxParticipants: '',
   date: '',
   time: '',
+  zone: 'WIB',
   location: '',
   image: '',
   tags: '',
@@ -39,7 +41,22 @@ function wholeNumber(raw: string) {
   return /^-?\d+$/.test(raw.trim()) ? Number(raw) : Number.NaN;
 }
 
-function validate(form: Form, today: string): Errors {
+function priceNumber(raw: string) {
+  const clean = raw.trim().replace(/^rp\s*/i, '');
+  return /^\d{1,3}(\.\d{3})*$|^\d+$/.test(clean) ? Number(clean.replace(/\./g, '')) : Number.NaN;
+}
+
+function missingDay(raw: string) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(raw.trim());
+  if (!m) return '';
+  const [d, mo, y] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  if (mo < 1 || mo > 12) return `Bulan ${m[2]} tidak ada, bulan hanya 01 sampai 12.`;
+  const last = daysInMonth(mo, y);
+  if (d < 1 || d > last) return `Tanggal ${raw.trim()} tidak ada. ${monthName(mo)} ${y} hanya sampai tanggal ${last}.`;
+  return '';
+}
+
+function validate(form: Form, today: string, now: number): Errors {
   const errors: Errors = {};
   if (!form.title.trim()) errors.title = 'Judul kelas belum diisi.';
   else if (form.title.trim().length < 5) errors.title = 'Judul terlalu pendek, minimal 5 huruf.';
@@ -50,11 +67,14 @@ function validate(form: Form, today: string): Errors {
 
   const iso = fromDMY(form.date);
   if (!form.date.trim()) errors.date = 'Tanggal belum diisi.';
-  else if (!iso) errors.date = 'Tulis tanggal sebagai hari/bulan/tahun, misalnya 24/12/2026.';
+  else if (!iso) errors.date = missingDay(form.date) || 'Tulis tanggal sebagai hari/bulan/tahun, misalnya 24/12/2026.';
   else if (today && iso < today) errors.date = `Tanggal sudah lewat, hari ini ${dayLabel(today)}.`;
   else if (iso > MAX_DATE) errors.date = 'Terlalu jauh, maksimal 31/12/2027.';
 
-  if (!form.time) errors.time = 'Jam mulai belum diisi.';
+  const hm = toHM(form.time);
+  if (!form.time.trim()) errors.time = 'Jam mulai belum diisi.';
+  else if (!hm) errors.time = 'Tulis jam sebagai jam.menit 24 jam, misalnya 13.30.';
+  else if (iso && now && startsAt(iso, hm, form.zone as Zone).getTime() <= now) errors.time = 'Jam itu sudah lewat hari ini.';
 
   const duration = wholeNumber(form.duration);
   if (!form.duration.trim()) errors.duration = 'Durasi belum diisi.';
@@ -70,9 +90,9 @@ function validate(form: Form, today: string): Errors {
 
   if (!form.location.trim()) errors.location = 'Lokasi belum diisi.';
 
-  const price = wholeNumber(form.price);
+  const price = priceNumber(form.price);
   if (!form.price.trim()) errors.price = 'Harga belum diisi. Tulis 0 kalau gratis.';
-  else if (Number.isNaN(price)) errors.price = 'Tulis angka saja, tanpa titik atau Rp.';
+  else if (Number.isNaN(price)) errors.price = 'Tulis angka saja, misalnya 245.000.';
   else if (price < 0) errors.price = 'Harga tidak boleh negatif.';
   else if (price > 5_000_000) errors.price = 'Terlalu mahal, maksimal Rp 5.000.000.';
 
@@ -85,8 +105,9 @@ function validate(form: Form, today: string): Errors {
 function Preview({ form }: { form: Form }) {
   const iso = fromDMY(form.date);
   const date = iso ? dateParts(iso) : null;
-  const price = wholeNumber(form.price);
+  const price = priceNumber(form.price);
   const seats = wholeNumber(form.maxParticipants);
+  const hm = toHM(form.time);
   return (
     <div className="band band--preview" aria-hidden="true">
       <p className="band-date">
@@ -96,7 +117,7 @@ function Preview({ form }: { form: Form }) {
       <div className="band-main">
         <p className="band-title">{form.title || 'Judul kelasmu'}</p>
         <p className="band-when">
-          {date ? date.day : 'Hari'}, <span className="fig">{form.time ? clock(form.time) : 'jam'}</span>&nbsp;WIB
+          {date ? date.day : 'Hari'}, <span className="fig">{hm ? clock(hm) : 'jam'}</span>&nbsp;{form.zone}
         </p>
         <p className="band-who">
           {form.category}, {form.mentor || 'Nama mentor'}, {form.location || 'lokasi kelas'}
@@ -169,13 +190,16 @@ export default function CreateWorkshopPage() {
   const [tried, setTried] = useState(false);
 
   const today = useTodayWIB();
-  const errors = useMemo(() => validate(form, today), [form, today]);
+  const now = useNow();
+  const errors = useMemo(() => validate(form, today, now), [form, today, now]);
   const failing = Object.keys(errors) as (keyof Form)[];
   const parsedTags = useMemo(() => parseTags(form.tags), [form.tags]);
   const shown = tried ? new Set<string>(Object.keys(initial)) : touched;
 
   const handleChange = (field: keyof Form, value: string) => {
-    setForm((current) => ({ ...current, [field]: field === 'date' ? maskDMY(value) : value }));
+    const next =
+      field === 'date' ? maskDMY(value) : field === 'time' ? maskHM(value) : field === 'price' ? groupDigits(value) : value;
+    setForm((current) => ({ ...current, [field]: next }));
   };
   const handleBlur = (field: keyof Form) => {
     setTouched((current) => new Set(current).add(field));
@@ -191,11 +215,12 @@ export default function CreateWorkshopPage() {
       mentor: form.mentor.trim(),
       category: form.category,
       description: form.description.trim(),
-      price: Number(form.price),
+      price: priceNumber(form.price),
       duration: Number(form.duration),
       maxParticipants: Number(form.maxParticipants),
       date: fromDMY(form.date) ?? '',
-      time: form.time,
+      time: toHM(form.time) ?? '',
+      zone: form.zone as Zone,
       location: form.location.trim(),
       image:
         form.image.trim() ||
@@ -290,7 +315,35 @@ export default function CreateWorkshopPage() {
                 autoComplete="off"
                 help="Format hari/bulan/tahun (dd/mm/yyyy)."
               />
-              <Field {...common} name="time" label="Jam mulai" type="time" />
+              <div className="field field--time">
+                <Field
+                  {...common}
+                  name="time"
+                  label="Jam mulai"
+                  inputMode="numeric"
+                  placeholder="13.30"
+                  autoComplete="off"
+                  help="Format 24 jam, jam.menit."
+                />
+                <div className="field">
+                  <label className="lbl" htmlFor="zone">
+                    Zona
+                  </label>
+                  <select
+                    id="zone"
+                    className="select"
+                    name="zone"
+                    value={form.zone}
+                    onChange={(event) => handleChange('zone', event.target.value)}
+                  >
+                    {zones.map((zone) => (
+                      <option key={zone} value={zone}>
+                        {zone}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
               <Field {...common} name="duration" label="Durasi (menit)" inputMode="numeric" placeholder="120" />
               <Field {...common} name="maxParticipants" label="Jumlah kursi" inputMode="numeric" placeholder="16" />
               <Field {...common} name="location" label="Lokasi" span placeholder="Jl. Kemang Raya 12, Jakarta Selatan" autoComplete="off" />
@@ -300,7 +353,7 @@ export default function CreateWorkshopPage() {
           <fieldset className="form-set">
             <legend>Harga dan gambar</legend>
             <div className="form-fields">
-              <Field {...common} name="price" label="Harga per kursi (Rp)" inputMode="numeric" placeholder="245000" />
+              <Field {...common} name="price" label="Harga per kursi (Rp)" inputMode="numeric" placeholder="245.000" />
               <Field
                 {...common}
                 name="image"

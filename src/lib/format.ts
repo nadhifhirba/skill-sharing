@@ -78,3 +78,38 @@ export function codeFor(seed: string) {
   const digits = (hash >>> 0) % 10000;
   return `KLS-${String(digits).padStart(4, '0')}`;
 }
+
+export type Zone = 'WIB' | 'WITA' | 'WIT';
+export const zones: Zone[] = ['WIB', 'WITA', 'WIT'];
+const offsets: Record<Zone, number> = { WIB: 7, WITA: 8, WIT: 9 };
+
+export function startsAt(date: string, time: string, zone: Zone = 'WIB') {
+  const [y, m, d] = date.split('-').map(Number);
+  const [hh, mm] = time.split(':').map(Number);
+  return new Date(Date.UTC(y, m - 1, d, hh - offsets[zone], mm));
+}
+
+export function toHM(raw: string) {
+  const m = /^(\d{1,2})[.:](\d{2})$/.exec(raw.trim());
+  if (!m) return null;
+  const [h, min] = [Number(m[1]), Number(m[2])];
+  if (h > 23 || min > 59) return null;
+  return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+}
+
+export function maskHM(raw: string) {
+  const digits = raw.replace(/\D/g, '').slice(0, 4);
+  return digits.length > 2 ? `${digits.slice(0, 2)}.${digits.slice(2)}` : digits;
+}
+
+export function daysInMonth(month: number, year: number) {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+export const monthName = (month: number) => monthNames[month - 1] ?? '';
+
+export const groupDigits = (raw: string) => {
+  const digits = raw.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+};

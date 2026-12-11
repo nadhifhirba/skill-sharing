@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { use, useState } from 'react';
+import { use, useEffect, useRef, useState } from 'react';
 import { BuyBar, TearStub } from '@/components/ticket';
 import { clock, codeFor, dateParts } from '@/lib/format';
-import { useSkillStore } from '@/lib/store';
+import { mapLink, placeOf } from '@/lib/calendar';
+import { useSkillStore, useStoreReady } from '@/lib/store';
 
 const steps = [
   <>
@@ -19,7 +20,23 @@ const steps = [
 export default function WorkshopDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const workshop = useSkillStore((state) => state.workshops.find((item) => item.id === id));
+  const ready = useStoreReady();
   const [confirming, setConfirming] = useState(false);
+  const [inlineSeen, setInlineSeen] = useState(true);
+  const bandRef = useRef<HTMLElement>(null);
+  const hasWorkshop = Boolean(workshop);
+
+  useEffect(() => {
+    const node = bandRef.current?.querySelector('.stub');
+    if (!node) return;
+    const observer = new IntersectionObserver(([entry]) => setInlineSeen(entry.isIntersecting), {
+      rootMargin: '0px 0px -72px 0px',
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasWorkshop, ready]);
+
+  if (!workshop && !ready) return <div className="detail" aria-busy="true" />;
 
   if (!workshop) {
     return (
@@ -34,6 +51,7 @@ export default function WorkshopDetailPage({ params }: { params: Promise<{ id: s
   }
 
   const date = dateParts(workshop.date);
+  const map = mapLink(workshop);
 
   return (
     <div className="detail">
@@ -43,7 +61,7 @@ export default function WorkshopDetailPage({ params }: { params: Promise<{ id: s
 
       <h1 className="detail-title">{workshop.title}</h1>
 
-      <article className="band band--wide" data-full={workshop.enrolled >= workshop.maxParticipants ? 'true' : undefined}>
+      <article ref={bandRef} className="band band--wide" data-full={workshop.enrolled >= workshop.maxParticipants ? 'true' : undefined}>
         <p className="band-date">
           <time dateTime={workshop.date}>
             <span className="band-num fig">{date.num}</span>
@@ -58,7 +76,7 @@ export default function WorkshopDetailPage({ params }: { params: Promise<{ id: s
             <div>
               <dt>Hari</dt>
               <dd>
-                {date.day}, <span className="fig">{clock(workshop.time)}</span>&nbsp;WIB
+                {date.day}, <span className="fig">{clock(workshop.time)}</span>&nbsp;{workshop.zone ?? 'WIB'}
               </dd>
             </div>
             <div>
@@ -67,7 +85,17 @@ export default function WorkshopDetailPage({ params }: { params: Promise<{ id: s
             </div>
             <div>
               <dt>Lokasi</dt>
-              <dd>{workshop.location}</dd>
+              <dd>
+                {placeOf(workshop)}
+                {map ? (
+                  <>
+                    {' '}
+                    <a className="facts-link" href={map} target="_blank" rel="noopener noreferrer">
+                      Buka peta
+                    </a>
+                  </>
+                ) : null}
+              </dd>
             </div>
             <div>
               <dt>Durasi</dt>
@@ -77,7 +105,7 @@ export default function WorkshopDetailPage({ params }: { params: Promise<{ id: s
             </div>
           </dl>
         </div>
-        <TearStub workshop={workshop} open={confirming} onOpenChange={setConfirming} />
+        <TearStub workshop={workshop} open={confirming} onOpenChange={setConfirming} friend />
       </article>
 
       <div className="detail-body">
@@ -103,7 +131,7 @@ export default function WorkshopDetailPage({ params }: { params: Promise<{ id: s
           </p>
         </div>
       </div>
-      <BuyBar workshop={workshop} hidden={confirming} onOpen={() => setConfirming(true)} />
+      <BuyBar workshop={workshop} hidden={confirming || inlineSeen} onOpen={() => setConfirming(true)} />
     </div>
   );
 }

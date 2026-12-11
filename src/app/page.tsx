@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import { Band } from '@/components/ticket';
+import { startsAt } from '@/lib/format';
+import { useNow } from '@/lib/today';
 import { useSkillStore } from '@/lib/store';
 
 const sorts = [
@@ -17,6 +19,7 @@ export default function HomePage() {
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('Semua');
   const [sort, setSort] = useState<SortValue>('date-asc');
+  const now = useNow();
 
   const cats = useMemo(() => ['Semua', ...new Set(workshops.map((w) => w.category))], [workshops]);
 
@@ -24,11 +27,13 @@ export default function HomePage() {
     let list = [...workshops];
     if (cat !== 'Semua') list = list.filter((w) => w.category === cat);
     if (q.trim()) list = list.filter((w) => w.title.toLowerCase().includes(q.trim().toLowerCase()));
-    if (sort === 'date-asc') list.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-    if (sort === 'price-asc') list.sort((a, b) => a.price - b.price);
-    if (sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+    const start = (w: (typeof list)[number]) => startsAt(w.date, w.time, w.zone).getTime();
+    if (sort === 'date-asc') list.sort((a, b) => start(a) - start(b));
+    if (sort === 'price-asc') list.sort((a, b) => a.price - b.price || start(a) - start(b));
+    if (sort === 'price-desc') list.sort((a, b) => b.price - a.price || start(a) - start(b));
+    if (now) list.sort((a, b) => Number(start(a) <= now) - Number(start(b) <= now));
     return list;
-  }, [workshops, cat, q, sort]);
+  }, [workshops, cat, q, sort, now]);
 
   const reset = () => {
     setQ('');

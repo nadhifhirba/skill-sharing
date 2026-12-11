@@ -11,3 +11,9 @@ const subscribe = (notify: () => void) => {
 export function useTodayWIB() {
   return useSyncExternalStore(subscribe, todayISO, () => '');
 }
+
+const minuteNow = () => Math.floor(Date.now() / 60_000) * 60_000;
+
+export function useNow() {
+  return useSyncExternalStore(subscribe, minuteNow, () => 0);
+}

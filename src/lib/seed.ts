@@ -15,6 +15,7 @@ export const workshopsSeed: Workshop[] = [
     date: '2026-12-12',
     time: '13:00',
     location: 'Kemang, Jakarta Selatan',
+    venue: 'Ruang Temu Kemang, Jl. Kemang Raya 45',
     image:
       'https://images.unsplash.com/photo-1559028012-481c04fa702d?auto=format&fit=crop&w=1200&q=80',
     tags: ['Figma', 'Wireframe', 'Product Thinking'],
@@ -33,6 +34,7 @@ export const workshopsSeed: Workshop[] = [
     date: '2026-12-13',
     time: '10:00',
     location: 'Dago, Bandung',
+    venue: 'Studio Cahaya Dago, Jl. Ir. H. Juanda 380',
     image:
       'https://images.unsplash.com/photo-1452587925148-ce544e77e70d?auto=format&fit=crop&w=1200&q=80',
     tags: ['Komposisi', 'Lighting', 'Produk'],
@@ -51,6 +53,7 @@ export const workshopsSeed: Workshop[] = [
     date: '2026-12-19',
     time: '13:00',
     location: 'Padang Barat, Padang',
+    venue: 'Dapur Uni Sari, Jl. Hang Tuah 12',
     image:
       'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=1200&q=80',
     tags: ['Masakan Padang', 'Rempah', 'Slow Cook'],
@@ -69,6 +72,7 @@ export const workshopsSeed: Workshop[] = [
     date: '2026-12-20',
     time: '09:30',
     location: 'Prawirotaman, Yogyakarta',
+    venue: 'Sanggar Canting Prawirotaman, Jl. Prawirotaman II 18',
     image:
       'https://images.unsplash.com/photo-1600369672770-985fd30004eb?auto=format&fit=crop&w=1200&q=80',
     tags: ['Canting', 'Motif', 'Budaya'],
@@ -87,6 +91,7 @@ export const workshopsSeed: Workshop[] = [
     date: '2026-12-17',
     time: '18:30',
     location: 'Gubeng, Surabaya',
+    venue: 'Aula Suara Gubeng, Jl. Raya Gubeng 61',
     image:
       'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80',
     tags: ['Presentasi', 'Storytelling', 'Confidence'],
@@ -105,6 +110,7 @@ export const workshopsSeed: Workshop[] = [
     date: '2026-12-26',
     time: '10:30',
     location: 'Tembalang, Semarang',
+    venue: 'Lab Kecil Tembalang, Jl. Banjarsari Raya 7',
     image:
       'https://images.unsplash.com/photo-1513258496099-48168024aec0?auto=format&fit=crop&w=1200&q=80',
     tags: ['Scratch', 'Logic', 'Kids'],
@@ -123,6 +129,8 @@ export const workshopsSeed: Workshop[] = [
     date: '2026-12-16',
     time: '14:00',
     location: 'Canggu, Bali',
+    venue: 'Kedai Ombak Canggu, Jl. Batu Bolong 88',
+    zone: 'WITA',
     image:
       'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1200&q=80',
     tags: ['Espresso', 'Latte Art', 'Coffee'],
@@ -141,6 +149,7 @@ export const workshopsSeed: Workshop[] = [
     date: '2026-12-23',
     time: '19:30',
     location: 'Online',
+    venue: 'Tautan Zoom dikirim mentor sehari sebelum kelas',
     image:
       'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=80',
     tags: ['Budgeting', 'Investasi', 'Dana Darurat'],

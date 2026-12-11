@@ -1,8 +1,10 @@
 'use client';
 
+import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { workshopsSeed } from './seed';
+import type { Zone } from './format';
 
 export type Workshop = {
   id: string;
@@ -18,6 +20,8 @@ export type Workshop = {
   date: string;
   time: string;
   location: string;
+  venue?: string;
+  zone?: Zone;
   image: string;
   tags: string[];
 };
@@ -32,9 +36,13 @@ export type Booking = {
   date: string;
   time: string;
   location: string;
+  venue?: string;
+  zone?: Zone;
+  duration?: number;
   bookedAt: string;
   seat?: number;
   holder?: string;
+  guestOf?: string;
 };
 
 export type WorkshopInput = Omit<
@@ -47,7 +55,7 @@ export type WorkshopInput = Omit<
 type SkillStore = {
   workshops: Workshop[];
   bookings: Booking[];
-  enrollWorkshop: (workshopId: string, holder: string) => { success: boolean; message: string };
+  enrollWorkshop: (workshopId: string, holder: string, guestOf?: string) => { success: boolean; message: string };
   cancelBooking: (bookingId: string) => void;
   createWorkshop: (workshop: WorkshopInput) => string;
 };
@@ -67,15 +75,19 @@ export const useSkillStore = create<SkillStore>()(
     (set, get) => ({
       workshops: workshopsSeed,
       bookings: [],
-      enrollWorkshop: (workshopId, holder) => {
+      enrollWorkshop: (workshopId, holder, guestOf) => {
         const workshop = get().workshops.find((item) => item.id === workshopId);
 
         if (!workshop) {
           return { success: false, message: 'Kelas tidak ditemukan.' };
         }
 
-        const alreadyBooked = get().bookings.some((booking) => booking.workshopId === workshopId);
-        if (alreadyBooked) {
+        const host = guestOf ? get().bookings.find((booking) => booking.id === guestOf) : undefined;
+        if (guestOf && !host) {
+          return { success: false, message: 'Tiketmu untuk kelas ini sudah tidak ada.' };
+        }
+        const alreadyBooked = get().bookings.some((booking) => booking.workshopId === workshopId && !booking.guestOf);
+        if (alreadyBooked && !host) {
           return { success: false, message: 'Kamu sudah memegang tiket kelas ini.' };
         }
 
@@ -93,9 +105,13 @@ export const useSkillStore = create<SkillStore>()(
           date: workshop.date,
           time: workshop.time,
           location: workshop.location,
+          venue: workshop.venue,
+          zone: workshop.zone,
+          duration: workshop.duration,
           bookedAt: new Date().toISOString(),
           seat: workshop.enrolled + 1,
           holder: holder.trim(),
+          guestOf: host?.id,
         };
 
         set((state) => ({
@@ -105,7 +121,10 @@ export const useSkillStore = create<SkillStore>()(
           bookings: [booking, ...state.bookings],
         }));
 
-        return { success: true, message: 'Stub tersobek, kursimu aman.' };
+        return {
+          success: true,
+          message: host ? `Kursi ${booking.seat} dipegang untuk ${booking.holder}.` : 'Stub tersobek, kursimu aman.',
+        };
       },
       cancelBooking: (bookingId) => {
         const booking = get().bookings.find((item) => item.id === bookingId);
@@ -114,7 +133,9 @@ export const useSkillStore = create<SkillStore>()(
           workshops: state.workshops.map((item) =>
             item.id === booking.workshopId ? { ...item, enrolled: Math.max(0, item.enrolled - 1) } : item,
           ),
-          bookings: state.bookings.filter((item) => item.id !== bookingId),
+          bookings: state.bookings
+            .filter((item) => item.id !== bookingId)
+            .map((item) => (item.guestOf === bookingId ? { ...item, guestOf: undefined } : item)),
         }));
       },
       createWorkshop: (workshop) => {
@@ -140,3 +161,11 @@ export const useSkillStore = create<SkillStore>()(
     },
   ),
 );
+
+export function useStoreReady() {
+  return useSyncExternalStore(
+    (notify) => useSkillStore.persist.onFinishHydration(notify),
+    () => useSkillStore.persist.hasHydrated(),
+    () => false,
+  );
+}
