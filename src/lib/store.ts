@@ -34,6 +34,7 @@ export type Booking = {
   location: string;
   bookedAt: string;
   seat?: number;
+  holder?: string;
 };
 
 export type WorkshopInput = Omit<
@@ -46,7 +47,8 @@ export type WorkshopInput = Omit<
 type SkillStore = {
   workshops: Workshop[];
   bookings: Booking[];
-  enrollWorkshop: (workshopId: string) => { success: boolean; message: string };
+  enrollWorkshop: (workshopId: string, holder: string) => { success: boolean; message: string };
+  cancelBooking: (bookingId: string) => void;
   createWorkshop: (workshop: WorkshopInput) => string;
 };
 
@@ -65,7 +67,7 @@ export const useSkillStore = create<SkillStore>()(
     (set, get) => ({
       workshops: workshopsSeed,
       bookings: [],
-      enrollWorkshop: (workshopId) => {
+      enrollWorkshop: (workshopId, holder) => {
         const workshop = get().workshops.find((item) => item.id === workshopId);
 
         if (!workshop) {
@@ -93,6 +95,7 @@ export const useSkillStore = create<SkillStore>()(
           location: workshop.location,
           bookedAt: new Date().toISOString(),
           seat: workshop.enrolled + 1,
+          holder: holder.trim(),
         };
 
         set((state) => ({
@@ -103,6 +106,16 @@ export const useSkillStore = create<SkillStore>()(
         }));
 
         return { success: true, message: 'Stub tersobek, kursimu aman.' };
+      },
+      cancelBooking: (bookingId) => {
+        const booking = get().bookings.find((item) => item.id === bookingId);
+        if (!booking) return;
+        set((state) => ({
+          workshops: state.workshops.map((item) =>
+            item.id === booking.workshopId ? { ...item, enrolled: Math.max(0, item.enrolled - 1) } : item,
+          ),
+          bookings: state.bookings.filter((item) => item.id !== bookingId),
+        }));
       },
       createWorkshop: (workshop) => {
         const id = createId(workshop.title);

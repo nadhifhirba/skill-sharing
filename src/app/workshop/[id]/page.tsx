@@ -1,13 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import { use } from 'react';
+import { use, useState } from 'react';
 import { BuyBar, TearStub } from '@/components/ticket';
 import { clock, codeFor, dateParts } from '@/lib/format';
 import { useSkillStore } from '@/lib/store';
 
 const steps = [
-  'Sobek stub di samping. Satu kursi langsung jadi milikmu, nomornya mengikuti urutan sobekan.',
+  <>
+    Sobek stub <span className="at-wide">di samping</span>
+    <span className="at-narrow">di bawah info kelas</span>, tulis nama di tiket, lalu pilih Sobek sekarang. Nomor
+    kursi mengikuti urutan sobekan, dan kamu bisa membatalkannya dari stub atau Tiket saya.
+  </>,
   'Bayar langsung ke mentor di lokasi, tunai atau transfer. Tidak ada tagihan online.',
   'Datang 15 menit lebih awal dan tunjukkan tiketmu dari menu Tiket saya.',
 ];
@@ -15,6 +19,7 @@ const steps = [
 export default function WorkshopDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const workshop = useSkillStore((state) => state.workshops.find((item) => item.id === id));
+  const [confirming, setConfirming] = useState(false);
 
   if (!workshop) {
     return (
@@ -72,7 +77,7 @@ export default function WorkshopDetailPage({ params }: { params: Promise<{ id: s
             </div>
           </dl>
         </div>
-        <TearStub workshop={workshop} />
+        <TearStub workshop={workshop} open={confirming} onOpenChange={setConfirming} />
       </article>
 
       <div className="detail-body">
@@ -88,8 +93,8 @@ export default function WorkshopDetailPage({ params }: { params: Promise<{ id: s
         <div className="detail-how">
           <h2>Cara kerjanya</h2>
           <ol className="steps">
-            {steps.map((step) => (
-              <li key={step}>{step}</li>
+            {steps.map((step, index) => (
+              <li key={index}>{step}</li>
             ))}
           </ol>
           <p className="detail-fill">
@@ -98,7 +103,7 @@ export default function WorkshopDetailPage({ params }: { params: Promise<{ id: s
           </p>
         </div>
       </div>
-      <BuyBar workshop={workshop} />
+      <BuyBar workshop={workshop} hidden={confirming} onOpen={() => setConfirming(true)} />
     </div>
   );
 }

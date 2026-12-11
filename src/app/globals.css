@@ -289,6 +289,29 @@ a { color: inherit; }
 .stub-left { font-size: var(--text-base); font-weight: 700; }
 .stub-left[data-tight="true"] { align-self: flex-start; padding: 0 8px; background: var(--ink); color: var(--lime); }
 .stub-err { grid-column: 1 / -1; color: var(--alarm); font-weight: 700; }
+.stub-act { grid-area: act; display: grid; gap: 8px; min-width: 0; }
+.stub-act .tear { margin-top: 4px; }
+.stub-lbl { font-size: var(--text-base); font-weight: 700; margin-top: 6px; }
+.stub-sure, .stub-holder { font-size: var(--text-base); font-weight: 700; }
+.stub-buttons { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.stub-buttons .tear { flex: 1 1 auto; }
+.stub-undo {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+.stub-undo:hover { text-decoration-thickness: 3px; }
+.bookings-note { margin: -12px 0 20px; font-size: var(--text-md); font-weight: 700; }
+.at-narrow { display: none; }
 
 .tear {
   grid-area: act;
@@ -439,9 +462,18 @@ a { color: inherit; }
   .mast-word { font-size: 31cqw; }
   .mast-bar { grid-template-columns: auto 1fr auto; gap: 12px; }
   .mast-link { font-size: var(--text-base); }
-  .mast-date { font-size: var(--text-base); justify-self: center; text-align: center; }
-  .mast-date { display: none; }
   .mast-bar { grid-template-columns: 1fr 1fr; }
+  .mast-date {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    border-top: 3px solid var(--ink);
+    font-size: var(--text-base);
+  }
+  .at-wide { display: none; }
+  .at-narrow { display: inline; }
   .lede { display: none; }
   .mast-bar { margin-top: 8px; }
   .controls { margin-top: 16px; }
@@ -449,7 +481,8 @@ a { color: inherit; }
   .controls { grid-template-columns: 1fr; gap: 10px; }
   .seg { width: 100%; }
   .seg button { flex: 1; padding: 0 8px; }
-  .chips { overflow-x: auto; margin: 16px calc(var(--pad) * -1) 20px; padding: 0 var(--pad) 4px; scrollbar-width: none; mask-image: linear-gradient(to right, var(--ink) 88%, transparent); }
+  .chips { flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 0 14px; }
 
   .band, .band--wide { grid-template-columns: 104px minmax(0, 1fr); -webkit-mask: none; mask: none; }
   .band-date { padding: 18px 0 8px 20px; justify-content: flex-start; }

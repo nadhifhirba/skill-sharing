@@ -2,13 +2,15 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { TODAY_LABEL } from '@/lib/format';
+import { dayLabel } from '@/lib/format';
+import { useTodayWIB } from '@/lib/today';
 import { useSkillStore } from '@/lib/store';
 
 export function Masthead() {
   const pathname = usePathname();
   const home = pathname === '/';
   const held = useSkillStore((state) => state.bookings.length);
+  const today = useTodayWIB();
   const word = (
     <Link href="/" className="mast-word" aria-label="Kelas, ke beranda">
       Kelas
@@ -21,7 +23,9 @@ export function Masthead() {
         <Link href="/create" className="mast-link" aria-current={pathname.startsWith('/create') ? 'page' : undefined}>
           Buka kelas
         </Link>
-        <span className="mast-date fig">{TODAY_LABEL}</span>
+        <time className="mast-date fig" dateTime={today || undefined}>
+          {today ? dayLabel(today) : '\u00a0'}
+        </time>
         <Link
           href="/bookings"
           className="mast-link mast-link--end"

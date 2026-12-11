@@ -1,12 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { clock, codeFor, dateParts, moment, rupiah } from '@/lib/format';
 import { useSkillStore } from '@/lib/store';
 
 export default function BookingsPage() {
   const bookings = useSkillStore((state) => state.bookings);
+  const cancel = useSkillStore((state) => state.cancelBooking);
+  const [asking, setAsking] = useState<string | null>(null);
+  const [cancelled, setCancelled] = useState('');
   const total = useMemo(() => bookings.reduce((sum, booking) => sum + booking.price, 0), [bookings]);
 
   return (
@@ -26,6 +29,12 @@ export default function BookingsPage() {
           </dl>
         ) : null}
       </div>
+
+      {cancelled ? (
+        <p className="bookings-note" role="status">
+          Kursi di {cancelled} dibatalkan dan dilepas untuk peserta lain.
+        </p>
+      ) : null}
 
       {bookings.length ? (
         <ul className="bands">
@@ -53,7 +62,8 @@ export default function BookingsPage() {
                       {booking.category}, {booking.mentor}, {booking.location}
                     </p>
                     <p className="band-code">
-                      <span className="fig">{codeFor(booking.id)}</span>, disobek {moment(booking.bookedAt)}
+                      <span className="fig">{codeFor(booking.id)}</span>
+                      {booking.holder ? `, atas nama ${booking.holder}` : ''}, disobek {moment(booking.bookedAt)}
                     </p>
                   </div>
                   <div className="stub" data-held="true">
@@ -65,6 +75,33 @@ export default function BookingsPage() {
                       <span className="stub-price fig">{rupiah(booking.price)}</span>
                       <span className="stub-left">Bayar di lokasi</span>
                     </div>
+                    {asking === booking.id ? (
+                      <div className="stub-act">
+                        <p className="stub-sure">Batalkan kursi {booking.seat ?? ''} di kelas ini?</p>
+                        <div className="stub-buttons">
+                          <button
+                            type="button"
+                            className="tear"
+                            onClick={() => {
+                              cancel(booking.id);
+                              setAsking(null);
+                              setCancelled(booking.title);
+                            }}
+                          >
+                            Ya, batalkan
+                          </button>
+                          <button type="button" className="stub-undo" onClick={() => setAsking(null)}>
+                            Tetap pegang
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="stub-act">
+                        <button type="button" className="stub-undo" onClick={() => setAsking(booking.id)}>
+                          Batalkan kursi
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </article>
               </li>

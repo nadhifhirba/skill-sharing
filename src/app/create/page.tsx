@@ -2,7 +2,8 @@
 
 import { useMemo, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { TODAY, clock, dateParts, rupiah } from '@/lib/format';
+import { clock, dateParts, dayLabel, fromDMY, maskDMY, rupiah } from '@/lib/format';
+import { useTodayWIB } from '@/lib/today';
 import { useSkillStore } from '@/lib/store';
 
 const categories = ['Desain', 'Fotografi', 'Kuliner', 'Seni', 'Komunikasi', 'Anak', 'Kopi', 'Keuangan'];
@@ -38,7 +39,7 @@ function wholeNumber(raw: string) {
   return /^-?\d+$/.test(raw.trim()) ? Number(raw) : Number.NaN;
 }
 
-function validate(form: Form): Errors {
+function validate(form: Form, today: string): Errors {
   const errors: Errors = {};
   if (!form.title.trim()) errors.title = 'Judul kelas belum diisi.';
   else if (form.title.trim().length < 5) errors.title = 'Judul terlalu pendek, minimal 5 huruf.';
@@ -47,10 +48,11 @@ function validate(form: Form): Errors {
   else if (form.description.trim().length < 20) errors.description = 'Ceritakan sedikit lagi, minimal 20 huruf.';
   if (!parseTags(form.tags).length) errors.tags = 'Tambahkan minimal satu tag, pisahkan dengan koma.';
 
-  if (!form.date) errors.date = 'Tanggal belum dipilih.';
-  else if (Number.isNaN(new Date(form.date).getTime())) errors.date = 'Format tanggal tidak dikenali.';
-  else if (form.date < TODAY) errors.date = 'Tanggal sudah lewat, hari ini 10 Des 2026.';
-  else if (form.date > MAX_DATE) errors.date = 'Terlalu jauh, maksimal 31 Des 2027.';
+  const iso = fromDMY(form.date);
+  if (!form.date.trim()) errors.date = 'Tanggal belum diisi.';
+  else if (!iso) errors.date = 'Tulis tanggal sebagai hari/bulan/tahun, misalnya 24/12/2026.';
+  else if (today && iso < today) errors.date = `Tanggal sudah lewat, hari ini ${dayLabel(today)}.`;
+  else if (iso > MAX_DATE) errors.date = 'Terlalu jauh, maksimal 31/12/2027.';
 
   if (!form.time) errors.time = 'Jam mulai belum diisi.';
 
@@ -81,9 +83,10 @@ function validate(form: Form): Errors {
 }
 
 function Preview({ form }: { form: Form }) {
-  const valid = form.date && !Number.isNaN(new Date(form.date).getTime());
-  const date = valid ? dateParts(form.date) : null;
-  const price = Number(form.price);
+  const iso = fromDMY(form.date);
+  const date = iso ? dateParts(iso) : null;
+  const price = wholeNumber(form.price);
+  const seats = wholeNumber(form.maxParticipants);
   return (
     <div className="band band--preview" aria-hidden="true">
       <p className="band-date">
@@ -105,10 +108,8 @@ function Preview({ form }: { form: Form }) {
           <span className="stub-no fig">1</span>
         </div>
         <div className="stub-info">
-          <span className="stub-price fig">{price > 0 ? rupiah(price) : 'Rp\u00a00'}</span>
-          <span className="stub-left">
-            {Number(form.maxParticipants) > 0 ? `${form.maxParticipants} kursi dijual` : 'Jumlah kursi'}
-          </span>
+          <span className="stub-price fig">{price >= 0 ? rupiah(price) : 'Rp\u00a0–'}</span>
+          <span className="stub-left">{seats > 0 ? `Sisa ${seats} kursi` : 'Sisa – kursi'}</span>
         </div>
       </div>
     </div>
@@ -167,13 +168,14 @@ export default function CreateWorkshopPage() {
   const [touched, setTouched] = useState<Set<string>>(new Set());
   const [tried, setTried] = useState(false);
 
-  const errors = useMemo(() => validate(form), [form]);
+  const today = useTodayWIB();
+  const errors = useMemo(() => validate(form, today), [form, today]);
   const failing = Object.keys(errors) as (keyof Form)[];
   const parsedTags = useMemo(() => parseTags(form.tags), [form.tags]);
   const shown = tried ? new Set<string>(Object.keys(initial)) : touched;
 
   const handleChange = (field: keyof Form, value: string) => {
-    setForm((current) => ({ ...current, [field]: value }));
+    setForm((current) => ({ ...current, [field]: field === 'date' ? maskDMY(value) : value }));
   };
   const handleBlur = (field: keyof Form) => {
     setTouched((current) => new Set(current).add(field));
@@ -192,7 +194,7 @@ export default function CreateWorkshopPage() {
       price: Number(form.price),
       duration: Number(form.duration),
       maxParticipants: Number(form.maxParticipants),
-      date: form.date,
+      date: fromDMY(form.date) ?? '',
       time: form.time,
       location: form.location.trim(),
       image:
@@ -279,7 +281,15 @@ export default function CreateWorkshopPage() {
           <fieldset className="form-set">
             <legend>Jadwal dan kursi</legend>
             <div className="form-fields">
-              <Field {...common} name="date" label="Tanggal" type="date" min={TODAY} max={MAX_DATE} />
+              <Field
+                {...common}
+                name="date"
+                label="Tanggal"
+                inputMode="numeric"
+                placeholder="24/12/2026"
+                autoComplete="off"
+                help="Format hari/bulan/tahun (dd/mm/yyyy)."
+              />
               <Field {...common} name="time" label="Jam mulai" type="time" />
               <Field {...common} name="duration" label="Durasi (menit)" inputMode="numeric" placeholder="120" />
               <Field {...common} name="maxParticipants" label="Jumlah kursi" inputMode="numeric" placeholder="16" />
