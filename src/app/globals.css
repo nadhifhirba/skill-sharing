@@ -34,7 +34,9 @@ html {
 
 body {
   overflow-x: clip;
+  overscroll-behavior-y: none;
   min-height: 100vh;
+  -webkit-tap-highlight-color: transparent;
   margin: 0;
   background: var(--field);
   color: var(--ink);
@@ -588,7 +590,7 @@ a { color: inherit; }
     display: flex;
     align-items: center;
     gap: 16px;
-    padding: 10px var(--pad);
+    padding: 10px var(--pad) calc(10px + env(safe-area-inset-bottom));
     background: var(--ink);
     color: var(--ticket);
   }
@@ -602,4 +604,10 @@ a { color: inherit; }
   .rise, .mast[data-home="true"] .mast-word { animation: none; }
   .stub-ghost { animation: none; opacity: 0; }
   .tear, .chip { transition: none; }
+}
+
+:is(button, a, summary, [role='button']) { touch-action: manipulation; }
+
+@media (max-width: 640px) {
+  :is(input, select, textarea) { font-size: max(16px, 1em); }
 }
