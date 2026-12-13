@@ -34,7 +34,7 @@ html {
 
 body {
   overflow-x: clip;
-  overscroll-behavior-y: none;
+  overscroll-behavior-y: contain;
   min-height: 100vh;
   -webkit-tap-highlight-color: transparent;
   margin: 0;
