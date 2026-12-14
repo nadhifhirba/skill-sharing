@@ -749,19 +749,27 @@ a { color: inherit; }
 .past[open] > .bands { margin-top: 16px; }
 
 @media (max-width: 820px) {
-  .hero { display: grid; gap: 12px; min-height: 0; margin: 14px 0 0; }
-  .hero .lede { display: block; max-width: 14ch; font-size: clamp(2rem, 9vw, 2.75rem); line-height: 1; }
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 40%;
+    align-items: stretch;
+    gap: 12px;
+    min-height: 0;
+    margin: 14px 0 0;
+  }
+  .hero .lede { display: block; max-width: 12ch; font-size: clamp(1.75rem, 7.6vw, 2.75rem); line-height: 1; align-self: center; }
   .hero-art {
     position: relative;
     inset: auto;
-    width: calc(100% + 2 * var(--pad));
-    height: clamp(112px, 30vw, 170px);
-    margin-inline: calc(-1 * var(--pad));
+    width: auto;
+    height: auto;
+    min-height: 104px;
+    margin-right: calc(-1 * var(--pad));
   }
   .hero-art img {
-    object-position: 38% 52%;
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
-    mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+    object-position: 22% 50%;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 22%);
+    mask-image: linear-gradient(to right, transparent, #000 22%);
   }
 
   .controls .lbl.lbl--keep { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; }

@@ -53,7 +53,7 @@ export default function HomePage() {
           <img
             src="/hero-800.webp"
             srcSet="/hero-800.webp 800w, /hero-1600.webp 1600w"
-            sizes="(min-width: 1101px) 70vw, (min-width: 821px) 72vw, 100vw"
+            sizes="(min-width: 1101px) 70vw, (min-width: 821px) 72vw, 45vw"
             width={1600}
             height={900}
             alt="Tiket merah muda yang sobek di tengah, sendok hitam, dan cangkir kopi merah muda."
