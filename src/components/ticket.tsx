@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { clock, dateParts, rupiah, startsAt } from '@/lib/format';
-import { useNow } from '@/lib/today';
+import { useNow, useTodayWIB } from '@/lib/today';
 import { BringFriend } from './ticket-extras';
 import { useSkillStore, type Workshop } from '@/lib/store';
 
@@ -24,7 +24,9 @@ export function TearStub({ workshop, open: openProp, onOpenChange, friend }: Stu
   );
   const guests = useSkillStore((state) => (held ? state.bookings.filter((item) => item.guestOf === held.id).length : 0));
   const now = useNow();
+  const today = useTodayWIB();
   const started = now > 0 && startsAt(workshop.date, workshop.time, workshop.zone).getTime() <= now;
+  const finished = started && today !== '' && workshop.date < today;
   const [asking, setAsking] = useState(false);
   const enroll = useSkillStore((state) => state.enrollWorkshop);
   const cancel = useSkillStore((state) => state.cancelBooking);
@@ -58,6 +60,8 @@ export function TearStub({ workshop, open: openProp, onOpenChange, friend }: Stu
   const full = !held && left <= 0;
   const closed = !held && started;
   const seat = held?.seat ?? Math.min(workshop.enrolled + 1, workshop.maxParticipants);
+  const showSeat = Boolean(held) || (!full && !closed);
+  const lastSeats = !held && !closed && left > 0 && left <= 2;
   const holderErr = holder.trim().length < 2 ? 'Tulis nama yang dicetak di tiket.' : '';
 
   const start = () => {
@@ -102,7 +106,9 @@ export function TearStub({ workshop, open: openProp, onOpenChange, friend }: Stu
       ? `Kursi ${seat} milikmu, ${guests} teman ikut`
       : `Kursi ${seat} milikmu`
     : closed
-      ? 'Kelas sudah dimulai'
+      ? finished
+        ? 'Sudah selesai'
+        : 'Kelas sudah dimulai'
       : undone
       ? 'Pesanan dibatalkan'
       : left > 0
@@ -116,14 +122,20 @@ export function TearStub({ workshop, open: openProp, onOpenChange, friend }: Stu
       data-held={held ? 'true' : undefined}
       data-full={full || closed ? 'true' : undefined}
       data-open={open && !held ? 'true' : undefined}
+      data-noseat={showSeat ? undefined : 'true'}
+      data-last={lastSeats ? 'true' : undefined}
+      data-torn={ghost ? 'true' : undefined}
     >
-      <div className="stub-seat">
-        <span className="stub-cap">Kursi no.</span>
-        <span className="stub-no fig">{full || closed ? '-' : seat}</span>
-      </div>
+      {showSeat ? (
+        <div className="stub-seat">
+          <span className="stub-cap">Kursi no.</span>
+          <span className="stub-no fig">{seat}</span>
+        </div>
+      ) : null}
       <div className="stub-info">
         <span className="stub-price fig">{rupiah(workshop.price)}</span>
         <span className="stub-left" data-tight={!held && left > 0 && left <= 3} role="status">
+          {lastSeats ? <span className="stub-flag">Kursi terakhir</span> : null}
           {status}
         </span>
       </div>
@@ -186,12 +198,34 @@ export function TearStub({ workshop, open: openProp, onOpenChange, friend }: Stu
         </form>
       ) : (
         <>
-          <button type="button" className="tear" onClick={start} disabled={full || closed} aria-describedby={full || closed ? `why-${workshop.id}` : undefined}>
-            {closed ? 'Pemesanan ditutup' : full ? 'Kursi habis' : 'Sobek untuk pesan'}
-          </button>
+          {finished ? null : (
+            <button
+              type="button"
+              className="tear"
+              onClick={start}
+              disabled={full || closed}
+              aria-label={full || closed ? undefined : `Pesan kursi ${seat}, ${workshop.title}`}
+              aria-describedby={full || closed ? `why-${workshop.id}` : undefined}
+            >
+              {closed ? (
+                'Pemesanan ditutup'
+              ) : full ? (
+                'Kursi habis'
+              ) : (
+                <>
+                  <span className="at-wide">Sobek untuk pesan</span>
+                  <span className="at-narrow">Pesan</span>
+                </>
+              )}
+            </button>
+          )}
           {full || closed ? (
             <p className="stub-why" id={`why-${workshop.id}`}>
-              {closed ? 'Kelas ini sudah mulai, stubnya tidak bisa disobek lagi.' : 'Semua kursi sudah disobek peserta lain.'}
+              {finished
+                ? 'Kelas ini sudah lewat.'
+                : closed
+                  ? 'Kelas ini sudah mulai, stubnya tidak bisa disobek lagi.'
+                  : 'Semua kursi sudah disobek peserta lain.'}
             </p>
           ) : null}
         </>
@@ -216,8 +250,11 @@ export function Band({ workshop }: { workshop: Workshop }) {
   const now = useNow();
   const started = now > 0 && startsAt(workshop.date, workshop.time, workshop.zone).getTime() <= now;
   const full = workshop.enrolled >= workshop.maxParticipants || started;
+  const left = workshop.maxParticipants - workshop.enrolled;
+  const held = useSkillStore((state) => state.bookings.some((item) => item.workshopId === workshop.id));
+  const last = !full && !held && left > 0 && left <= 2;
   return (
-    <article className="band" data-full={full ? 'true' : undefined}>
+    <article className="band" data-full={full ? 'true' : undefined} data-last={last ? 'true' : undefined}>
       <p className="band-date">
         <time dateTime={workshop.date}>
           <span className="band-num fig">{date.num}</span>

@@ -678,3 +678,133 @@ a { color: inherit; }
 @media (max-width: 640px) {
   :is(input, select, textarea) { font-size: max(16px, 1em); }
 }
+
+.hero-art img { mix-blend-mode: multiply; }
+
+.mast-link { padding-inline: 4px; min-width: 44px; }
+
+#cari {
+  padding-left: 52px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 16px 50%;
+  background-size: 24px 24px;
+}
+
+.stub[data-noseat="true"] { grid-template-areas: "info info" "act act"; }
+
+.stub-flag {
+  display: block;
+  width: max-content;
+  margin-bottom: 4px;
+  padding: 2px 8px;
+  background: var(--field);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.band[data-last="true"] .stub { background: var(--ink); color: var(--ticket); }
+.band[data-last="true"] .stub-left[data-tight="true"] { padding: 0; background: transparent; color: var(--ticket); }
+.band[data-last="true"] .stub .tear { background: var(--field); color: var(--ink); border-color: var(--field); }
+.band[data-last="true"] .stub .tear:hover { background: var(--ticket); border-color: var(--ticket); }
+.band[data-last="true"] .stub-no { color: var(--field); }
+
+.bands-none { padding: 24px 0; font-size: var(--text-md); font-weight: 700; }
+
+.past { margin-top: 28px; }
+.past > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  border-top: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+  font-family: var(--font-display); font-stretch: 75%;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.past > summary::-webkit-details-marker { display: none; }
+.past > summary::after {
+  content: "+";
+  margin-left: auto;
+  font-size: 2rem;
+  line-height: 1;
+}
+.past[open] > summary::after { content: "\2212"; }
+.past > summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.past-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  background: var(--ink);
+  color: var(--field);
+  font-size: var(--text-base);
+}
+.past[open] > .bands { margin-top: 16px; }
+
+@media (max-width: 820px) {
+  .hero { display: grid; gap: 12px; min-height: 0; margin: 14px 0 0; }
+  .hero .lede { display: block; max-width: 14ch; font-size: clamp(2rem, 9vw, 2.75rem); line-height: 1; }
+  .hero-art {
+    position: relative;
+    inset: auto;
+    width: calc(100% + 2 * var(--pad));
+    height: clamp(112px, 30vw, 170px);
+    margin-inline: calc(-1 * var(--pad));
+  }
+  .hero-art img {
+    object-position: 38% 52%;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  }
+
+  .controls .lbl.lbl--keep { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; }
+
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--pad));
+    padding-inline: var(--pad);
+    scroll-padding-inline: var(--pad);
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { scroll-snap-align: start; }
+
+  .mast-link { justify-self: stretch; }
+  .mast-link--end { justify-content: flex-end; }
+
+  .stub:not([data-open]):not([data-held]):not([data-noseat]) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "seat info act";
+    align-items: center;
+    gap: 8px 16px;
+    padding: 16px 20px;
+  }
+  .stub:not([data-open]):not([data-held]):not([data-noseat]) .stub-no { font-size: 2.5rem; }
+  .stub:not([data-open]):not([data-held]):not([data-noseat]) .stub-cap { font-size: var(--text-sm); }
+  .stub:not([data-open]):not([data-held]):not([data-noseat]) > .tear { margin-top: 0; min-width: 104px; padding: 0 16px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stub-ghost { animation: tear-pull 900ms var(--ease) forwards; transform-origin: 0 100%; }
+  .stub[data-torn="true"] .stub-no { animation: seat-pop 700ms var(--ease) 280ms both; }
+  .stub[data-torn="true"] .stub-holder { animation: rise 500ms var(--ease) 420ms both; }
+}
+@keyframes tear-pull {
+  0% { transform: none; opacity: 1; }
+  22% { transform: translate(6px, -2px) rotate(-1.5deg); opacity: 1; }
+  100% { transform: translate(115%, 48px) rotate(16deg); opacity: 0; }
+}
+@keyframes seat-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}

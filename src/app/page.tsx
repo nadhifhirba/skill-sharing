@@ -36,6 +36,10 @@ export default function HomePage() {
     return list;
   }, [workshops, cat, q, sort, now]);
 
+  const isPast = (w: (typeof filtered)[number]) => now > 0 && startsAt(w.date, w.time, w.zone).getTime() <= now;
+  const upcoming = filtered.filter((w) => !isPast(w));
+  const past = filtered.filter(isPast).reverse();
+
   const reset = () => {
     setQ('');
     setCat('Semua');
@@ -46,11 +50,10 @@ export default function HomePage() {
       <div className="hero">
         <p className="lede rise">Tirai naik. Pilih kelas, sobek stubnya, kursimu jadi milikmu.</p>
         <picture className="hero-art">
-          <source media="(max-width: 820px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
           <img
             src="/hero-800.webp"
             srcSet="/hero-800.webp 800w, /hero-1600.webp 1600w"
-            sizes="(min-width: 1101px) 70vw, 72vw"
+            sizes="(min-width: 1101px) 70vw, (min-width: 821px) 72vw, 100vw"
             width={1600}
             height={900}
             alt="Tiket merah muda yang sobek di tengah, sendok hitam, dan cangkir kopi merah muda."
@@ -63,7 +66,7 @@ export default function HomePage() {
 
       <div className="controls">
         <label className="field" htmlFor="cari">
-          <span className="lbl">Cari kelas</span>
+          <span className="lbl lbl--keep">Cari kelas</span>
           <input
             id="cari"
             name="cari"
@@ -103,13 +106,33 @@ export default function HomePage() {
       </div>
 
       {filtered.length ? (
-        <ol className="bands">
-          {filtered.map((workshop) => (
-            <li key={workshop.id}>
-              <Band workshop={workshop} />
-            </li>
-          ))}
-        </ol>
+        <>
+          {upcoming.length ? (
+            <ol className="bands">
+              {upcoming.map((workshop) => (
+                <li key={workshop.id}>
+                  <Band workshop={workshop} />
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="bands-none">Belum ada kelas mendatang yang cocok. Kelas yang sudah lewat ada di bawah.</p>
+          )}
+          {past.length ? (
+            <details className="past">
+              <summary>
+                Kelas lewat <span className="past-count fig">{past.length}</span>
+              </summary>
+              <ol className="bands">
+                {past.map((workshop) => (
+                  <li key={workshop.id}>
+                    <Band workshop={workshop} />
+                  </li>
+                ))}
+              </ol>
+            </details>
+          ) : null}
+        </>
       ) : (
         <div className="empty">
           <Mark className="empty-mark" />
