@@ -6,6 +6,7 @@ import { BringFriend, SendToGuest, Where } from '@/components/ticket-extras';
 import { clock, codeFor, dateParts, moment, rupiah, startsAt } from '@/lib/format';
 import { useNow } from '@/lib/today';
 import { useSkillStore, useStoreReady, type Booking } from '@/lib/store';
+import { Mark } from '@/components/logo';
 
 export default function BookingsPage() {
   const bookings = useSkillStore((state) => state.bookings);
@@ -180,6 +181,7 @@ export default function BookingsPage() {
         </>
       ) : (
         <div className="empty empty--ticket">
+          <Mark className="empty-mark" />
           <h2>Belum ada tiket</h2>
           <p>Kursi pertamamu menunggu. Sobek satu stub di halaman kelas dan tiketnya muncul di sini.</p>
           <Link href="/" className="btn-quiet">

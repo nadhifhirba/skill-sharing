@@ -18,7 +18,7 @@ export const workshopsSeed: Workshop[] = [
     venue: 'Ruang Temu Kemang, Jl. Kemang Raya 45',
     image:
       'https://images.unsplash.com/photo-1559028012-481c04fa702d?auto=format&fit=crop&w=1200&q=80',
-    tags: ['Figma', 'Wireframe', 'Product Thinking'],
+    tags: ['Figma', 'Wireframe', 'Cara Pikir Produk'],
   },
   {
     id: 'fotografi-mobile',
@@ -37,7 +37,7 @@ export const workshopsSeed: Workshop[] = [
     venue: 'Studio Cahaya Dago, Jl. Ir. H. Juanda 380',
     image:
       'https://images.unsplash.com/photo-1452587925148-ce544e77e70d?auto=format&fit=crop&w=1200&q=80',
-    tags: ['Komposisi', 'Lighting', 'Produk'],
+    tags: ['Komposisi', 'Pencahayaan', 'Produk'],
   },
   {
     id: 'masak-rendang-autentik',
@@ -56,7 +56,7 @@ export const workshopsSeed: Workshop[] = [
     venue: 'Dapur Uni Sari, Jl. Hang Tuah 12',
     image:
       'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=1200&q=80',
-    tags: ['Masakan Padang', 'Rempah', 'Slow Cook'],
+    tags: ['Masakan Padang', 'Rempah', 'Masak Lambat'],
   },
   {
     id: 'batik-making-creativity',
@@ -94,7 +94,7 @@ export const workshopsSeed: Workshop[] = [
     venue: 'Aula Suara Gubeng, Jl. Raya Gubeng 61',
     image:
       'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80',
-    tags: ['Presentasi', 'Storytelling', 'Confidence'],
+    tags: ['Presentasi', 'Bercerita', 'Percaya Diri'],
   },
   {
     id: 'coding-for-kids',
@@ -113,7 +113,7 @@ export const workshopsSeed: Workshop[] = [
     venue: 'Lab Kecil Tembalang, Jl. Banjarsari Raya 7',
     image:
       'https://images.unsplash.com/photo-1513258496099-48168024aec0?auto=format&fit=crop&w=1200&q=80',
-    tags: ['Scratch', 'Logic', 'Kids'],
+    tags: ['Scratch', 'Logika', 'Anak'],
   },
   {
     id: 'barista-basics',
@@ -133,7 +133,7 @@ export const workshopsSeed: Workshop[] = [
     zone: 'WITA',
     image:
       'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1200&q=80',
-    tags: ['Espresso', 'Latte Art', 'Coffee'],
+    tags: ['Espresso', 'Latte Art', 'Kopi'],
   },
   {
     id: 'financial-literacy-smart-money',
@@ -152,6 +152,6 @@ export const workshopsSeed: Workshop[] = [
     venue: 'Tautan Zoom dikirim mentor sehari sebelum kelas',
     image:
       'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=80',
-    tags: ['Budgeting', 'Investasi', 'Dana Darurat'],
+    tags: ['Anggaran', 'Investasi', 'Dana Darurat'],
   },
 ];

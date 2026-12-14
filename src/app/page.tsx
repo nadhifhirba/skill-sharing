@@ -5,6 +5,7 @@ import { Band } from '@/components/ticket';
 import { startsAt } from '@/lib/format';
 import { useNow } from '@/lib/today';
 import { useSkillStore } from '@/lib/store';
+import { Mark } from '@/components/logo';
 
 const sorts = [
   { value: 'date-asc', label: 'Terdekat' },
@@ -42,9 +43,23 @@ export default function HomePage() {
 
   return (
     <section className="board" aria-label="Jadwal kelas">
-      <p className="lede rise">
-        Tirai naik. Pilih kelas, sobek stubnya, kursimu jadi milikmu.
-      </p>
+      <div className="hero">
+        <p className="lede rise">Tirai naik. Pilih kelas, sobek stubnya, kursimu jadi milikmu.</p>
+        <picture className="hero-art">
+          <source media="(max-width: 820px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+          <img
+            src="/hero-800.webp"
+            srcSet="/hero-800.webp 800w, /hero-1600.webp 1600w"
+            sizes="(min-width: 1101px) 70vw, 72vw"
+            width={1600}
+            height={900}
+            alt="Tiket merah muda yang sobek di tengah, sendok hitam, dan cangkir kopi merah muda."
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+          />
+        </picture>
+      </div>
 
       <div className="controls">
         <label className="field" htmlFor="cari">
@@ -97,6 +112,7 @@ export default function HomePage() {
         </ol>
       ) : (
         <div className="empty">
+          <Mark className="empty-mark" />
           <h2>Tidak ada kursi yang cocok</h2>
           <p>Coba kata kunci lain, atau tampilkan semua kelas yang kursinya masih terbuka.</p>
           <button type="button" className="btn-quiet" onClick={reset}>

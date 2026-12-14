@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { dayLabel } from '@/lib/format';
 import { useTodayWIB } from '@/lib/today';
 import { useSkillStore } from '@/lib/store';
+import { Wordmark } from './logo';
 
 export function Masthead() {
   const pathname = usePathname();
@@ -13,7 +14,7 @@ export function Masthead() {
   const today = useTodayWIB();
   const word = (
     <Link href="/" className="mast-word" aria-label="Kelas, ke beranda">
-      Kelas
+      <Wordmark />
     </Link>
   );
   return (

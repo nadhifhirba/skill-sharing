@@ -1,0 +1,38 @@
+type Props = { className?: string; title?: string };
+
+const MARK_TICKET = 'M8 14h48v13a5 5 0 0 0 0 10v13H8V37a5 5 0 0 0 0-10Z';
+const MARK_K = 'M23 20h6v10l9-10h8L35.5 31.5 47 44h-8.2L29 33v11h-6Z';
+const WORD_BOX = '24 -672 1788 683';
+const WORD = 'M24 0V-660H161V-357Q181 -381 195 -410Q210 -440 221 -477Q232 -513 239 -559Q246 -604 250 -660H402Q398 -602 386 -550Q374 -499 352 -455Q331 -412 300 -379Q269 -346 228 -325V-318Q260 -317 286 -312Q313 -306 333 -291Q353 -277 366 -249Q379 -220 384 -174L403 0H260L249 -122Q245 -179 237 -210Q230 -241 214 -253Q199 -266 172 -266H161V0ZM431 0V-660H569V0ZM524 0V-114H708V0ZM524 -283V-388H683V-283ZM524 -546V-660H708V-546ZM734 0V-660H873V0ZM760 0V-117H1024V0ZM1022 0 1132 -660H1328L1437 0H1294L1231 -554H1224L1166 0ZM1118 -119V-211H1336V-119ZM1628 12Q1572 12 1534 -6Q1495 -24 1473 -57Q1452 -91 1447 -136Q1443 -181 1457 -235L1584 -252Q1578 -212 1579 -174Q1579 -137 1591 -114Q1603 -91 1631 -91Q1644 -91 1654 -98Q1664 -105 1669 -119Q1673 -133 1673 -155Q1673 -195 1658 -223Q1643 -250 1620 -270Q1597 -290 1572 -307Q1549 -323 1527 -342Q1505 -360 1486 -383Q1468 -406 1457 -435Q1447 -465 1447 -503Q1447 -553 1467 -591Q1488 -629 1528 -650Q1568 -672 1625 -672Q1689 -672 1730 -645Q1771 -618 1788 -569Q1805 -519 1796 -450L1672 -434Q1675 -457 1674 -481Q1674 -504 1669 -523Q1664 -542 1653 -554Q1642 -565 1625 -565Q1612 -565 1603 -558Q1593 -551 1588 -539Q1583 -527 1583 -509Q1583 -481 1595 -461Q1607 -441 1627 -426Q1646 -411 1667 -398Q1696 -379 1722 -357Q1748 -336 1768 -309Q1788 -282 1800 -248Q1811 -213 1811 -168Q1811 -116 1793 -75Q1775 -35 1735 -12Q1695 12 1628 12Z';
+
+export function Mark({ className, title }: Props) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 64 64"
+      role={title ? 'img' : undefined}
+      aria-label={title}
+      aria-hidden={title ? undefined : true}
+      focusable="false"
+    >
+      <rect width="64" height="64" fill="#d4f04c" />
+      <path fill="#ff2d95" fillRule="evenodd" d={MARK_TICKET} />
+      <path fill="#000000" d={MARK_K} />
+    </svg>
+  );
+}
+
+export function Wordmark({ className, title }: Props) {
+  return (
+    <svg
+      className={className}
+      viewBox={WORD_BOX}
+      role={title ? 'img' : undefined}
+      aria-label={title}
+      aria-hidden={title ? undefined : true}
+      focusable="false"
+    >
+      <path fill="currentColor" d={WORD} />
+    </svg>
+  );
+}

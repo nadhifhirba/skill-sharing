@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { clock, dateParts, dayLabel, daysInMonth, fromDMY, groupDigits, maskDMY, maskHM, monthName, rupiah, startsAt, toHM, zones, type Zone } from '@/lib/format';
+import { clock, dateParts, dayLabel, groupDigits, maskHM, rupiah, startsAt, toHM, zones, type Zone } from '@/lib/format';
 import { useNow } from '@/lib/today';
 import { useTodayWIB } from '@/lib/today';
 import { useSkillStore } from '@/lib/store';
@@ -29,6 +29,9 @@ type Form = typeof initial;
 type Errors = Partial<Record<keyof Form, string>>;
 
 const MAX_DATE = '2027-12-31';
+const MIN_PRICE = 10_000;
+
+const isoDate = (raw: string) => (/^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : null);
 
 function parseTags(raw: string) {
   return raw
@@ -43,17 +46,12 @@ function wholeNumber(raw: string) {
 
 function priceNumber(raw: string) {
   const clean = raw.trim().replace(/^rp\s*/i, '');
-  return /^\d{1,3}(\.\d{3})*$|^\d+$/.test(clean) ? Number(clean.replace(/\./g, '')) : Number.NaN;
-}
-
-function missingDay(raw: string) {
-  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(raw.trim());
-  if (!m) return '';
-  const [d, mo, y] = [Number(m[1]), Number(m[2]), Number(m[3])];
-  if (mo < 1 || mo > 12) return `Bulan ${m[2]} tidak ada, bulan hanya 01 sampai 12.`;
-  const last = daysInMonth(mo, y);
-  if (d < 1 || d > last) return `Tanggal ${raw.trim()} tidak ada. ${monthName(mo)} ${y} hanya sampai tanggal ${last}.`;
-  return '';
+  const negative = clean.startsWith('-');
+  const body = clean.replace(/^-\s*/, '');
+  if (negative && !body) return -1;
+  if (!/^\d{1,3}(\.\d{3})*$|^\d+$/.test(body)) return Number.NaN;
+  const value = Number(body.replace(/\./g, ''));
+  return negative ? -value : value;
 }
 
 function validate(form: Form, today: string, now: number): Errors {
@@ -65,9 +63,9 @@ function validate(form: Form, today: string, now: number): Errors {
   else if (form.description.trim().length < 20) errors.description = 'Ceritakan sedikit lagi, minimal 20 huruf.';
   if (!parseTags(form.tags).length) errors.tags = 'Tambahkan minimal satu tag, pisahkan dengan koma.';
 
-  const iso = fromDMY(form.date);
-  if (!form.date.trim()) errors.date = 'Tanggal belum diisi.';
-  else if (!iso) errors.date = missingDay(form.date) || 'Tulis tanggal sebagai hari/bulan/tahun, misalnya 24/12/2026.';
+  const iso = isoDate(form.date);
+  if (!form.date.trim()) errors.date = 'Tanggal belum diisi. Pilih dari kalender.';
+  else if (!iso) errors.date = 'Pilih tanggal dari kalender.';
   else if (today && iso < today) errors.date = `Tanggal sudah lewat, hari ini ${dayLabel(today)}.`;
   else if (iso > MAX_DATE) errors.date = 'Terlalu jauh, maksimal 31/12/2027.';
 
@@ -93,7 +91,8 @@ function validate(form: Form, today: string, now: number): Errors {
   const price = priceNumber(form.price);
   if (!form.price.trim()) errors.price = 'Harga belum diisi. Tulis 0 kalau gratis.';
   else if (Number.isNaN(price)) errors.price = 'Tulis angka saja, misalnya 245.000.';
-  else if (price < 0) errors.price = 'Harga tidak boleh negatif.';
+  else if (price < 0) errors.price = 'Harga tidak boleh minus. Tulis 0 kalau gratis.';
+  else if (price > 0 && price < MIN_PRICE) errors.price = 'Minimal Rp 10.000 per kursi, atau 0 kalau gratis.';
   else if (price > 5_000_000) errors.price = 'Terlalu mahal, maksimal Rp 5.000.000.';
 
   if (form.image.trim() && !/^https?:\/\/\S+\.\S+/.test(form.image.trim())) {
@@ -103,7 +102,7 @@ function validate(form: Form, today: string, now: number): Errors {
 }
 
 function Preview({ form }: { form: Form }) {
-  const iso = fromDMY(form.date);
+  const iso = isoDate(form.date);
   const date = iso ? dateParts(iso) : null;
   const price = priceNumber(form.price);
   const seats = wholeNumber(form.maxParticipants);
@@ -198,7 +197,11 @@ export default function CreateWorkshopPage() {
 
   const handleChange = (field: keyof Form, value: string) => {
     const next =
-      field === 'date' ? maskDMY(value) : field === 'time' ? maskHM(value) : field === 'price' ? groupDigits(value) : value;
+      field === 'time'
+        ? maskHM(value)
+        : field === 'price'
+          ? `${/^\s*(rp\s*)?-/i.test(value) ? '-' : ''}${groupDigits(value)}`
+          : value;
     setForm((current) => ({ ...current, [field]: next }));
   };
   const handleBlur = (field: keyof Form) => {
@@ -218,7 +221,7 @@ export default function CreateWorkshopPage() {
       price: priceNumber(form.price),
       duration: Number(form.duration),
       maxParticipants: Number(form.maxParticipants),
-      date: fromDMY(form.date) ?? '',
+      date: isoDate(form.date) ?? '',
       time: toHM(form.time) ?? '',
       zone: form.zone as Zone,
       location: form.location.trim(),
@@ -310,10 +313,11 @@ export default function CreateWorkshopPage() {
                 {...common}
                 name="date"
                 label="Tanggal"
-                inputMode="numeric"
-                placeholder="24/12/2026"
+                type="date"
+                min={today || undefined}
+                max={MAX_DATE}
                 autoComplete="off"
-                help="Format hari/bulan/tahun (dd/mm/yyyy)."
+                help="Ketuk untuk memilih dari kalender."
               />
               <div className="field field--time">
                 <Field
@@ -353,7 +357,14 @@ export default function CreateWorkshopPage() {
           <fieldset className="form-set">
             <legend>Harga dan gambar</legend>
             <div className="form-fields">
-              <Field {...common} name="price" label="Harga per kursi (Rp)" inputMode="numeric" placeholder="245.000" />
+              <Field
+                {...common}
+                name="price"
+                label="Harga per kursi (Rp)"
+                inputMode="numeric"
+                placeholder="245.000"
+                help="Tulis 0 kalau gratis. Selain itu minimal Rp 10.000."
+              />
               <Field
                 {...common}
                 name="image"
@@ -376,7 +387,8 @@ export default function CreateWorkshopPage() {
           </div>
         </form>
 
-        <aside className="sheet-preview">
+        <aside className="sheet-preview" aria-label="Pratinjau tiket">
+          <p className="preview-cap">Pratinjau tiket</p>
           <Preview form={form} />
         </aside>
       </div>

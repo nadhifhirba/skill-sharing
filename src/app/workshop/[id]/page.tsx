@@ -6,13 +6,10 @@ import { BuyBar, TearStub } from '@/components/ticket';
 import { clock, codeFor, dateParts } from '@/lib/format';
 import { mapLink, placeOf } from '@/lib/calendar';
 import { useSkillStore, useStoreReady } from '@/lib/store';
+import { Mark } from '@/components/logo';
 
 const steps = [
-  <>
-    Sobek stub <span className="at-wide">di samping</span>
-    <span className="at-narrow">di bawah info kelas</span>, tulis nama di tiket, lalu pilih Sobek sekarang. Nomor
-    kursi mengikuti urutan sobekan, dan kamu bisa membatalkannya dari stub atau Tiket saya.
-  </>,
+  'Sobek stub tiket ini, tulis nama di tiket, lalu pilih Sobek sekarang. Nomor kursi mengikuti urutan sobekan, dan kamu bisa membatalkannya dari stub atau Tiket saya.',
   'Bayar langsung ke mentor di lokasi, tunai atau transfer. Tidak ada tagihan online.',
   'Datang 15 menit lebih awal dan tunjukkan tiketmu dari menu Tiket saya.',
 ];
@@ -25,6 +22,7 @@ export default function WorkshopDetailPage({ params }: { params: Promise<{ id: s
   const [inlineSeen, setInlineSeen] = useState(true);
   const bandRef = useRef<HTMLElement>(null);
   const hasWorkshop = Boolean(workshop);
+  const held = useSkillStore((state) => state.bookings.find((item) => item.workshopId === id && !item.guestOf));
 
   useEffect(() => {
     const node = bandRef.current?.querySelector('.stub');
@@ -41,6 +39,7 @@ export default function WorkshopDetailPage({ params }: { params: Promise<{ id: s
   if (!workshop) {
     return (
       <div className="empty">
+          <Mark className="empty-mark" />
         <h1>Tiket tidak ditemukan</h1>
         <p>Kelas ini mungkin sudah ditutup, atau tautannya salah ketik.</p>
         <Link href="/" className="btn-quiet">
@@ -70,7 +69,12 @@ export default function WorkshopDetailPage({ params }: { params: Promise<{ id: s
         </p>
         <div className="band-main">
           <p className="band-code">
-            {workshop.category}, <span className="fig">{codeFor(workshop.id)}</span>
+            {workshop.category}
+            {held ? (
+              <>
+                , tiket <span className="fig">{codeFor(held.id)}</span>
+              </>
+            ) : null}
           </p>
           <dl className="facts">
             <div>
@@ -88,12 +92,9 @@ export default function WorkshopDetailPage({ params }: { params: Promise<{ id: s
               <dd>
                 {placeOf(workshop)}
                 {map ? (
-                  <>
-                    {' '}
-                    <a className="facts-link" href={map} target="_blank" rel="noopener noreferrer">
-                      Buka peta
-                    </a>
-                  </>
+                  <a className="facts-link" href={map} target="_blank" rel="noopener noreferrer">
+                    Buka peta
+                  </a>
                 ) : null}
               </dd>
             </div>

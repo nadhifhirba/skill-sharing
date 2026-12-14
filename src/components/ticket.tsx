@@ -236,6 +236,7 @@ export function Band({ workshop }: { workshop: Workshop }) {
         <p className="band-who">
           {workshop.category}, {workshop.mentor}, {workshop.location}
         </p>
+        <p className="band-desc">{workshop.description}</p>
       </div>
       <TearStub workshop={workshop} />
     </article>

@@ -155,7 +155,15 @@ export const useSkillStore = create<SkillStore>()(
     }),
     {
       name: 'kelas-tiket',
-      version: 1,
+      version: 2,
+      migrate: (persisted, version) => {
+        const state = persisted as Pick<SkillStore, 'workshops' | 'bookings'>;
+        if (version < 2 && state?.workshops) {
+          const tags = new Map(workshopsSeed.map((item) => [item.id, item.tags]));
+          state.workshops = state.workshops.map((item) => (tags.has(item.id) ? { ...item, tags: tags.get(item.id)! } : item));
+        }
+        return state as SkillStore;
+      },
       skipHydration: true,
       storage: createJSONStorage(() => localStorage),
     },
