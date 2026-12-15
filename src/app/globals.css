@@ -748,7 +748,7 @@ a { color: inherit; }
     margin: 14px 0 0;
     padding-bottom: 16px;
   }
-  .hero .lede { display: block; max-width: 14ch; font-size: clamp(2rem, 9vw, 3rem); line-height: 0.95; }
+  .hero .lede { display: block; max-width: 22ch; font-size: clamp(1.75rem, 7vw, 2.5rem); line-height: 0.95; }
   .hero-tally { display: flex; gap: 20px; text-align: left; font-size: var(--text-base); }
   .hero-tally b { display: inline; margin-right: 6px; font-size: 2rem; }
 
