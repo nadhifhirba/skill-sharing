@@ -39,6 +39,7 @@ export default function HomePage() {
   const isPast = (w: (typeof filtered)[number]) => now > 0 && startsAt(w.date, w.time, w.zone).getTime() <= now;
   const upcoming = filtered.filter((w) => !isPast(w));
   const past = filtered.filter(isPast).reverse();
+  const seatsLeft = upcoming.reduce((sum, w) => sum + Math.max(0, w.maxParticipants - w.enrolled), 0);
 
   const reset = () => {
     setQ('');
@@ -49,19 +50,16 @@ export default function HomePage() {
     <section className="board" aria-label="Jadwal kelas">
       <div className="hero">
         <p className="lede rise">Tirai naik. Pilih kelas, sobek stubnya, kursimu jadi milikmu.</p>
-        <picture className="hero-art">
-          <img
-            src="/hero-800.webp"
-            srcSet="/hero-800.webp 800w, /hero-1600.webp 1600w"
-            sizes="(min-width: 1101px) 70vw, (min-width: 821px) 72vw, 45vw"
-            width={1600}
-            height={900}
-            alt="Tiket merah muda yang sobek di tengah, sendok hitam, dan cangkir kopi merah muda."
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-          />
-        </picture>
+        {upcoming.length ? (
+          <p className="hero-tally">
+            <span>
+              <b>{upcoming.length}</b> kelas buka
+            </span>
+            <span>
+              <b>{seatsLeft}</b> kursi tersisa
+            </span>
+          </p>
+        ) : null}
       </div>
 
       <div className="controls">
