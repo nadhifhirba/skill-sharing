@@ -50,6 +50,15 @@ export default function HomePage() {
     <section className="board" aria-label="Jadwal kelas">
       <div className="hero">
         <p className="lede rise">Tirai naik. Pilih kelas, sobek stubnya, kursimu jadi milikmu.</p>
+        <img
+          className="hero-art"
+          src="/ticket-960.webp"
+          srcSet="/ticket-480.webp 480w, /ticket-960.webp 960w"
+          sizes="(max-width: 820px) 120px, 26vw"
+          width={960}
+          height={623}
+          alt=""
+        />
         {upcoming.length ? (
           <p className="hero-tally">
             <span>
