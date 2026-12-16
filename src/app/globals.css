@@ -360,7 +360,6 @@ a { color: inherit; }
 }
 .stub-undo:hover { text-decoration-thickness: 3px; }
 .bookings-note { margin: -12px 0 20px; font-size: var(--text-md); font-weight: 700; }
-.at-narrow { display: none; }
 
 .tear {
   grid-area: act;
@@ -568,6 +567,12 @@ a { color: inherit; }
 .band--preview .band-date { padding-left: 28px; }
 .band--preview .band-title { font-size: 1.625rem; }
 
+@media (min-width: 821px) {
+  .band { grid-template-rows: auto 1fr; }
+  .band > .band-date, .band > .band-main { grid-row: 1; }
+  .band > .stub { grid-row: 1 / span 2; grid-column: 3; }
+}
+
 @media (min-width: 1101px) {
   .mast[data-home="true"] {
     display: grid;
@@ -606,8 +611,6 @@ a { color: inherit; }
     border-top: 3px solid var(--ink);
     font-size: var(--text-base);
   }
-  .at-wide { display: none; }
-  .at-narrow { display: inline; }
   .lede { display: none; }
   .hero { display: none; }
   .band-desc { display: none; }
@@ -756,17 +759,6 @@ a { color: inherit; }
 
   .controls .lbl.lbl--keep { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; }
 
-  .chips {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-    margin-inline: calc(-1 * var(--pad));
-    padding-inline: var(--pad);
-    scroll-padding-inline: var(--pad);
-  }
-  .chips::-webkit-scrollbar { display: none; }
-  .chip { scroll-snap-align: start; }
 
   .mast-link { justify-self: stretch; }
   .mast-link--end { justify-content: flex-end; }

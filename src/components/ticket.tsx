@@ -212,10 +212,7 @@ export function TearStub({ workshop, open: openProp, onOpenChange, friend }: Stu
               ) : full ? (
                 'Kursi habis'
               ) : (
-                <>
-                  <span className="at-wide">Sobek untuk pesan</span>
-                  <span className="at-narrow">Pesan</span>
-                </>
+                'Pesan'
               )}
             </button>
           )}
@@ -289,7 +286,7 @@ export function BuyBar({ workshop, hidden, onOpen }: { workshop: Workshop; hidde
     <div className="buybar">
       <span className="buybar-price fig">{rupiah(workshop.price)}</span>
       <button type="button" className="tear" onClick={onOpen}>
-        Sobek untuk pesan
+        Pesan
       </button>
     </div>
   );
