@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { clock, dateParts, dayLabel, groupDigits, maskHM, rupiah, startsAt, toHM, zones, type Zone } from '@/lib/format';
+import { clock, dateParts, dayLabel, daysInMonth, groupDigits, maskHM, monthName, rupiah, startsAt, toHM, zones, type Zone } from '@/lib/format';
 import { useNow } from '@/lib/today';
 import { useTodayWIB } from '@/lib/today';
 import { useSkillStore } from '@/lib/store';
@@ -31,7 +31,27 @@ type Errors = Partial<Record<keyof Form, string>>;
 const MAX_DATE = '2027-12-31';
 const MIN_PRICE = 10_000;
 
-const isoDate = (raw: string) => (/^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : null);
+const isoDate = (raw: string) => {
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(raw.trim());
+  if (!match) return null;
+  const [, dd, mm, yyyy] = match;
+  const month = Number(mm);
+  const day = Number(dd);
+  if (month < 1 || month > 12 || day < 1 || day > daysInMonth(month, Number(yyyy))) return null;
+  return `${yyyy}-${mm}-${dd}`;
+};
+
+const maskDate = (raw: string) => {
+  const digits = raw.replace(/\D/g, '').slice(0, 8);
+  if (digits.length > 4) return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+  if (digits.length > 2) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+  return digits;
+};
+
+const dateRead = (iso: string) => {
+  const [yyyy, mm, dd] = iso.split('-');
+  return `${dateParts(iso).day}, ${Number(dd)} ${monthName(Number(mm))} ${yyyy}`;
+};
 
 function parseTags(raw: string) {
   return raw
@@ -64,8 +84,8 @@ function validate(form: Form, today: string, now: number): Errors {
   if (!parseTags(form.tags).length) errors.tags = 'Tambahkan minimal satu tag, pisahkan dengan koma.';
 
   const iso = isoDate(form.date);
-  if (!form.date.trim()) errors.date = 'Tanggal belum diisi. Pilih dari kalender.';
-  else if (!iso) errors.date = 'Pilih tanggal dari kalender.';
+  if (!form.date.trim()) errors.date = 'Tanggal belum diisi.';
+  else if (!iso) errors.date = 'Tulis tanggal sebagai tanggal/bulan/tahun, misalnya 20/12/2026.';
   else if (today && iso < today) errors.date = `Tanggal sudah lewat, hari ini ${dayLabel(today)}.`;
   else if (iso > MAX_DATE) errors.date = 'Terlalu jauh, maksimal 31/12/2027.';
 
@@ -199,6 +219,8 @@ export default function CreateWorkshopPage() {
     const next =
       field === 'time'
         ? maskHM(value)
+        : field === 'date'
+          ? maskDate(value)
         : field === 'price'
           ? `${/^\s*(rp\s*)?-/i.test(value) ? '-' : ''}${groupDigits(value)}`
           : value;
@@ -211,7 +233,10 @@ export default function CreateWorkshopPage() {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setTried(true);
-    if (failing.length) return;
+    if (failing.length) {
+      document.getElementById(failing[0])?.focus();
+      return;
+    }
 
     const id = createWorkshop({
       title: form.title.trim(),
@@ -313,11 +338,10 @@ export default function CreateWorkshopPage() {
                 {...common}
                 name="date"
                 label="Tanggal"
-                type="date"
-                min={today || undefined}
-                max={MAX_DATE}
+                inputMode="numeric"
+                placeholder="20/12/2026"
                 autoComplete="off"
-                help="Ketuk untuk memilih dari kalender."
+                help={isoDate(form.date) ? `Terbaca: ${dateRead(isoDate(form.date) ?? '')}` : 'Tanggal/bulan/tahun, misalnya 20/12/2026.'}
               />
               <div className="field field--time">
                 <Field
@@ -378,12 +402,12 @@ export default function CreateWorkshopPage() {
           </fieldset>
 
           <div className="form-foot">
-            <button type="submit" className="btn" disabled={failing.length > 0}>
-              Terbitkan kelas
-            </button>
             <p className="status" data-kind={failing.length ? 'error' : 'ok'} role="status">
               {reason}
             </p>
+            <button type="submit" className="btn" data-blocked={failing.length > 0 ? 'true' : undefined}>
+              Terbitkan kelas
+            </button>
           </div>
         </form>
 

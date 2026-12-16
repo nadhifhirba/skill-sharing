@@ -49,7 +49,7 @@ export default function HomePage() {
   return (
     <section className="board" aria-label="Jadwal kelas">
       <div className="hero">
-        <p className="lede rise">Tirai naik. Pilih kelas, sobek stubnya, kursimu jadi milikmu.</p>
+        <p className="lede rise">Kelas singkat dari praktisinya. Pilih jadwal, pesan kursimu.</p>
         <img
           className="hero-art"
           src="/ticket-960.webp"
