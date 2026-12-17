@@ -135,7 +135,7 @@ export function TearStub({ workshop, open: openProp, onOpenChange, friend }: Stu
       <div className="stub-info">
         <span className="stub-price fig">{rupiah(workshop.price)}</span>
         <span className="stub-left" data-tight={!held && left > 0 && left <= 3} role="status">
-          {lastSeats ? <span className="stub-flag">Kursi terakhir</span> : null}
+          {lastSeats && left === 1 ? <span className="stub-flag">Kursi terakhir</span> : null}
           {status}
         </span>
       </div>
