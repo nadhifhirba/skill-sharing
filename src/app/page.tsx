@@ -57,7 +57,11 @@ export default function HomePage() {
   return (
     <section className="board" aria-label="Jadwal kelas">
       <div className="hero">
-        <p className="lede rise">Pesan kursi di kelas singkat yang diajar praktisi.</p>
+        <p className="lede rise">
+          <span className="lede-line">Pesan kursi di</span>{' '}
+          <span className="lede-line">kelas singkat yang</span>{' '}
+          <span className="lede-line">diajar praktisi.</span>
+        </p>
         <img
           className="hero-art"
           src="/ticket-960.webp"

@@ -177,7 +177,8 @@ a { color: inherit; }
   padding-bottom: 24px;
   border-bottom: 3px dashed var(--ink);
 }
-.hero .lede { margin: 0; max-width: 11em; font-size: clamp(2.5rem, 5.2vw, 5.25rem); line-height: 0.95; }
+.hero .lede { margin: 0; max-width: none; font-size: clamp(2.5rem, 5.2vw, 5.25rem); line-height: 0.95; }
+.lede-line { display: block; }
 .hero-art { display: block; width: clamp(200px, 24vw, 360px); height: auto; }
 .hero-tally {
   display: grid;
@@ -755,7 +756,7 @@ a { color: inherit; }
     margin: 14px 0 0;
     padding-bottom: 16px;
   }
-  .hero .lede { display: block; grid-column: 1 / -1; max-width: 13em; font-size: clamp(1.75rem, 7vw, 2.5rem); line-height: 0.95; }
+  .hero .lede { display: block; grid-column: 1 / -1; max-width: none; font-size: clamp(1.75rem, 7vw, 2.5rem); line-height: 0.95; }
   .hero-art { grid-column: 2; grid-row: 2; width: 112px; }
   .hero-tally { grid-column: 1; grid-row: 2; align-self: center; display: flex; gap: 20px; text-align: left; font-size: var(--text-base); }
   .hero-tally b { display: inline; margin-right: 6px; font-size: 2rem; }
