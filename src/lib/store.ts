@@ -55,6 +55,8 @@ export type WorkshopInput = Omit<
 type SkillStore = {
   workshops: Workshop[];
   bookings: Booking[];
+  waitlist: string[];
+  toggleWait: (workshopId: string) => void;
   enrollWorkshop: (workshopId: string, holder: string, guestOf?: string) => { success: boolean; message: string };
   cancelBooking: (bookingId: string) => void;
   createWorkshop: (workshop: WorkshopInput) => string;
@@ -75,6 +77,13 @@ export const useSkillStore = create<SkillStore>()(
     (set, get) => ({
       workshops: workshopsSeed,
       bookings: [],
+      waitlist: [],
+      toggleWait: (workshopId) =>
+        set((state) => ({
+          waitlist: state.waitlist.includes(workshopId)
+            ? state.waitlist.filter((id) => id !== workshopId)
+            : [...state.waitlist, workshopId],
+        })),
       enrollWorkshop: (workshopId, holder, guestOf) => {
         const workshop = get().workshops.find((item) => item.id === workshopId);
 

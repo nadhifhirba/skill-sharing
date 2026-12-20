@@ -24,6 +24,7 @@ export default function HomePage() {
   const workshops = useSkillStore((state) => state.workshops);
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('Semua');
+  const [showQuiet, setShowQuiet] = useState(false);
   const [sort, setSort] = useState<SortValue>('date-asc');
   const now = useNow();
 
@@ -116,14 +117,14 @@ export default function HomePage() {
         </div>
       </div>
 
-      <div className="chips" role="group" aria-label="Kategori">
+      <div className="chips" role="group" aria-label="Kategori" data-folded={quietCats.length && !showQuiet ? 'true' : undefined}>
         {cats.map((item) => {
           const quiet = quietCats.includes(item) && cat !== item;
           return (
             <button
               key={item}
               type="button"
-              className="chip"
+              className={quiet ? 'chip chip-quiet' : 'chip'}
               aria-pressed={cat === item}
               disabled={quiet}
               aria-describedby={quiet ? 'cats-quiet' : undefined}
@@ -133,6 +134,17 @@ export default function HomePage() {
             </button>
           );
         })}
+        {quietCats.length ? (
+          <button
+            type="button"
+            className="chip chip-more"
+            aria-expanded={showQuiet}
+            aria-controls="cats-quiet"
+            onClick={() => setShowQuiet((v) => !v)}
+          >
+            {showQuiet ? 'Sembunyikan yang kosong' : `+${quietCats.length} belum ada jadwal`}
+          </button>
+        ) : null}
       </div>
       {quietCats.length ? (
         <p className="chips-note" id="cats-quiet">

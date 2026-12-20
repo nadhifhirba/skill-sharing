@@ -62,8 +62,7 @@ export default function BookingsPage() {
         <article className="band band--wide band--held" data-past={isPast ? 'true' : undefined}>
           <p className="band-date">
             <time dateTime={booking.date}>
-              <span className="band-num fig">{date.num}</span>
-              <span className="band-mon">{date.mon}</span>
+              <span className="band-num fig">{date.num}</span> <span className="band-mon">{date.mon}</span>
             </time>
           </p>
           <div className="band-main">

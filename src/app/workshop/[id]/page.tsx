@@ -63,8 +63,7 @@ export default function WorkshopDetailPage({ params }: { params: Promise<{ id: s
       <article ref={bandRef} className="band band--wide" data-full={workshop.enrolled >= workshop.maxParticipants ? 'true' : undefined}>
         <p className="band-date">
           <time dateTime={workshop.date}>
-            <span className="band-num fig">{date.num}</span>
-            <span className="band-mon">{date.mon}</span>
+            <span className="band-num fig">{date.num}</span> <span className="band-mon">{date.mon}</span>
           </time>
         </p>
         <div className="band-main">

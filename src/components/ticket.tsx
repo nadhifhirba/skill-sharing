@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { clock, dateParts, rupiah, startsAt } from '@/lib/format';
+import { clock, dateParts, hours, rupiah, startsAt } from '@/lib/format';
 import { useNow, useTodayWIB } from '@/lib/today';
 import { BringFriend } from './ticket-extras';
 import { useSkillStore, type Workshop } from '@/lib/store';
@@ -42,6 +42,8 @@ export function TearStub({ workshop, open: openProp, onOpenChange, friend }: Stu
   const open = openProp ?? localOpen;
   const setOpen = onOpenChange ?? setLocalOpen;
   const fieldId = `holder-${workshop.id}`;
+  const waiting = useSkillStore((state) => (state.waitlist ?? []).includes(workshop.id));
+  const toggleWait = useSkillStore((state) => state.toggleWait);
 
   useEffect(
     () => () => {
@@ -225,6 +227,21 @@ export function TearStub({ workshop, open: openProp, onOpenChange, friend }: Stu
                   : 'Semua kursi sudah disobek peserta lain.'}
             </p>
           ) : null}
+          {full && !closed && !finished ? (
+            <div className="stub-wait">
+              <button
+                type="button"
+                className="stub-undo"
+                aria-pressed={waiting}
+                onClick={() => toggleWait(workshop.id)}
+              >
+                {waiting ? 'Batal minta dikabari' : 'Kabari kalau ada kursi'}
+              </button>
+              <p className="stub-wait-note" role="status">
+                {waiting ? 'Tercatat di daftar tunggu kelas ini.' : ''}
+              </p>
+            </div>
+          ) : null}
         </>
       )}
       {error ? (
@@ -254,8 +271,7 @@ export function Band({ workshop }: { workshop: Workshop }) {
     <article className="band" data-full={full ? 'true' : undefined} data-last={last ? 'true' : undefined}>
       <p className="band-date">
         <time dateTime={workshop.date}>
-          <span className="band-num fig">{date.num}</span>
-          <span className="band-mon">{date.mon}</span>
+          <span className="band-num fig">{date.num}</span> <span className="band-mon">{date.mon}</span>
         </time>
       </p>
       <div className="band-main">
@@ -265,7 +281,7 @@ export function Band({ workshop }: { workshop: Workshop }) {
           </Link>
         </h2>
         <p className="band-when">
-          {date.day}, <span className="fig">{clock(workshop.time)}</span>&nbsp;{workshop.zone ?? 'WIB'}
+          {date.day}, <span className="fig">{clock(workshop.time)}</span>&nbsp;{workshop.zone ?? 'WIB'}, {hours(workshop.duration)}
         </p>
         <p className="band-who">
           {workshop.category}, {workshop.mentor}, {workshop.location}

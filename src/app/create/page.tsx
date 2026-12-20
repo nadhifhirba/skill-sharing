@@ -130,8 +130,7 @@ function Preview({ form }: { form: Form }) {
   return (
     <div className="band band--preview" aria-hidden="true">
       <p className="band-date">
-        <span className="band-num fig">{date ? date.num : '--'}</span>
-        <span className="band-mon">{date ? date.mon : 'Bulan'}</span>
+        <span className="band-num fig">{date ? date.num : '--'}</span> <span className="band-mon">{date ? date.mon : 'Bulan'}</span>
       </p>
       <div className="band-main">
         <p className="band-title">{form.title || 'Judul kelasmu'}</p>

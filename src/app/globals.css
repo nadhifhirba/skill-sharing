@@ -252,6 +252,11 @@ a { color: inherit; }
 .chip[aria-pressed="true"]:hover { background: var(--ink); color: var(--ticket); }
 .chip:disabled { border-style: dashed; color: var(--ink); background: transparent; cursor: not-allowed; transform: none; }
 .chips-note { margin: -8px 0 20px; font-weight: 700; max-width: 60ch; }
+.chip-more { display: none; border-style: dashed; }
+.stub-wait { grid-column: 1 / -1; display: grid; gap: 2px; justify-items: start; }
+.stub-wait .stub-undo { min-height: 44px; padding: 0; }
+.stub-wait-note { margin: 0; font-size: var(--text-sm); font-weight: 700; }
+.stub-wait-note:empty { display: none; }
 .chip:active, .seg button:active, .tear:active, .btn:active { transform: translateY(2px); }
 
 /* ticket bands */
@@ -600,6 +605,9 @@ a { color: inherit; }
 }
 
 @media (max-width: 820px) {
+  .chip-more { display: inline-flex; }
+  .chips[data-folded] .chip-quiet { display: none; }
+  .chips[data-folded] + .chips-note { display: none; }
   :root { --pad: 20px; }
   .shell { padding-bottom: 120px; }
   .mast-word { font-size: 31cqw; }

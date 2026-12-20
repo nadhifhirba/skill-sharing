@@ -67,6 +67,13 @@ export function dateParts(iso: string) {
 
 export const clock = (time: string) => time.replace(':', '.');
 
+export function hours(minutes: number) {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (!h) return `${m}\u00a0menit`;
+  return m ? `${h}\u00a0jam ${m}\u00a0menit`.replace(' ', '\u00a0') : `${h}\u00a0jam`;
+}
+
 export const moment = (iso: string) => `${momentFmt.format(new Date(iso)).replace(',', '')}\u00a0WIB`.replace(/\s+/g, '\u00a0');
 
 export function codeFor(seed: string) {
