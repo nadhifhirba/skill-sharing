@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description:
     'Kelas menjual kursi workshop sebagai tiket: pilih kelas desain, kuliner, kopi atau batik, sobek stubnya, kursimu aman.',
   appleWebApp: { capable: true, title: 'Kelas', statusBarStyle: 'default' },
-  icons: { apple: '/icons/apple-touch-icon.png' },
+  icons: { icon: [{ url: '/icon.svg', type: 'image/svg+xml' }], apple: '/icons/apple-touch-icon.png' },
 };
 
 export const viewport: Viewport = {
