@@ -143,7 +143,7 @@ function Preview({ form }: { form: Form }) {
       </div>
       <div className="stub">
         <div className="stub-seat">
-          <span className="stub-cap">Kursi no.</span>
+          <span className="stub-cap">{form.location === 'Online' ? 'Tiket no.' : 'Kursi no.'}</span>
           <span className="stub-no fig">1</span>
         </div>
         <div className="stub-info">

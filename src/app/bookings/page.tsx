@@ -86,7 +86,7 @@ export default function BookingsPage() {
           </div>
           <div className="stub" data-held="true">
             <div className="stub-seat">
-              <span className="stub-cap">Kursi no.</span>
+              <span className="stub-cap">{booking.location === 'Online' ? 'Tiket no.' : 'Kursi no.'}</span>
               <span className="stub-no fig">{booking.seat ?? '-'}</span>
             </div>
             <div className="stub-info">

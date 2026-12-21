@@ -130,7 +130,7 @@ export function TearStub({ workshop, open: openProp, onOpenChange, friend }: Stu
     >
       {showSeat ? (
         <div className="stub-seat">
-          <span className="stub-cap">Kursi no.</span>
+          <span className="stub-cap">{workshop.location === 'Online' ? 'Tiket no.' : 'Kursi no.'}</span>
           <span className="stub-no fig">{seat}</span>
         </div>
       ) : null}
@@ -251,7 +251,7 @@ export function TearStub({ workshop, open: openProp, onOpenChange, friend }: Stu
       ) : null}
       {ghost ? (
         <div className="stub-ghost" aria-hidden="true">
-          <span className="stub-cap">Kursi no.</span>
+          <span className="stub-cap">{workshop.location === 'Online' ? 'Tiket no.' : 'Kursi no.'}</span>
           <span className="stub-no fig">{seat}</span>
         </div>
       ) : null}

@@ -15,11 +15,6 @@ const sorts = [
 
 type SortValue = (typeof sorts)[number]['value'];
 
-function listJoin(items: string[]) {
-  if (items.length < 2) return items.join('');
-  return `${items.slice(0, -1).join(', ')}${items.length > 2 ? ',' : ''} dan ${items[items.length - 1]}`;
-}
-
 export default function HomePage() {
   const workshops = useSkillStore((state) => state.workshops);
   const [q, setQ] = useState('');
@@ -118,7 +113,7 @@ export default function HomePage() {
       </div>
 
       <div className="chips" role="group" aria-label="Kategori" data-folded={quietCats.length && !showQuiet ? 'true' : undefined}>
-        {cats.map((item) => {
+        {[...cats.filter((item) => !quietCats.includes(item)), ...quietCats].map((item) => {
           const quiet = quietCats.includes(item) && cat !== item;
           return (
             <button
@@ -148,7 +143,7 @@ export default function HomePage() {
       </div>
       {quietCats.length ? (
         <p className="chips-note" id="cats-quiet">
-          Belum ada jadwal baru untuk {listJoin(quietCats)}. Kelasnya dibuka lagi begitu pengajar memasang tanggal.
+          {quietCats.length} kategori belum ada jadwal.
         </p>
       ) : null}
 
@@ -168,7 +163,9 @@ export default function HomePage() {
           {past.length ? (
             <details className="past">
               <summary>
-                Kelas lewat <span className="past-count fig">{past.length}</span>
+                <span className="past-label">
+                  Lihat <span className="past-count fig">{past.length}</span> kelas yang sudah lewat
+                </span>
               </summary>
               <ol className="bands">
                 {past.map((workshop) => (
