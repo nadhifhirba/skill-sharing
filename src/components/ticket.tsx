@@ -116,7 +116,7 @@ export function TearStub({ workshop, open: openProp, onOpenChange, friend }: Stu
       : undone
       ? 'Pesanan dibatalkan'
       : left > 0
-        ? `Sisa ${left} ${unit}`
+        ? `Sisa ${left} dari ${workshop.maxParticipants} ${unit}`
         : `Terjual ${workshop.enrolled} dari ${workshop.maxParticipants}`;
 
   return (
@@ -189,7 +189,7 @@ export function TearStub({ workshop, open: openProp, onOpenChange, friend }: Stu
             </span>
           ) : null}
           <p className="stub-sure">
-            {online ? 'Tiket' : 'Kursi'} {seat}, {rupiah(workshop.price)} dibayar di lokasi.
+            {online ? 'Tiket' : 'Kursi'} {seat}, {rupiah(workshop.price)}{online ? '. Link Zoom dikirim H-1.' : ' dibayar di lokasi.'}
           </p>
           <div className="stub-buttons">
             <button type="submit" className="tear">

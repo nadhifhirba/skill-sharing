@@ -182,7 +182,7 @@ export default function BookingsPage() {
         <div className="empty empty--ticket">
           <Mark className="empty-mark" />
           <h2>Belum ada tiket</h2>
-          <p>Kursi pertamamu menunggu. Sobek satu stub di halaman kelas dan tiketnya muncul di sini.</p>
+          <p>Tempat pertamamu menunggu. Sobek satu stub di halaman kelas dan tiketnya muncul di sini.</p>
           <Link href="/" className="btn-quiet">
             Pilih kelas
           </Link>

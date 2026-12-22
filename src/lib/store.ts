@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import { workshopsSeed } from './seed';
+import { seedDateFor, workshopsSeed } from './seed';
 import type { Zone } from './format';
 
 export type Workshop = {
@@ -60,6 +60,7 @@ type SkillStore = {
   enrollWorkshop: (workshopId: string, holder: string, guestOf?: string) => { success: boolean; message: string };
   cancelBooking: (bookingId: string) => void;
   createWorkshop: (workshop: WorkshopInput) => string;
+  rebaseSeed: (today: string) => void;
 };
 
 const createId = (title: string) => {
@@ -146,6 +147,20 @@ export const useSkillStore = create<SkillStore>()(
             .filter((item) => item.id !== bookingId)
             .map((item) => (item.guestOf === bookingId ? { ...item, guestOf: undefined } : item)),
         }));
+      },
+      rebaseSeed: (today) => {
+        const state = get();
+        const workshops = state.workshops.map((item) => {
+          const date = seedDateFor(item.id, today);
+          return date && date !== item.date ? { ...item, date } : item;
+        });
+        const bookings = state.bookings.map((item) => {
+          const date = seedDateFor(item.workshopId, today);
+          return date && date !== item.date ? { ...item, date } : item;
+        });
+        const changed =
+          workshops.some((item, i) => item !== state.workshops[i]) || bookings.some((item, i) => item !== state.bookings[i]);
+        if (changed) set({ workshops, bookings });
       },
       createWorkshop: (workshop) => {
         const id = createId(workshop.title);

@@ -7,7 +7,7 @@ import { SwRegister } from '@/components/sw-register';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Kelas, sobek stub untuk pesan kursi',
+  title: 'Kelas, sobek stub untuk pesan tiket atau kursi',
   description:
     'Kelas menjual kursi workshop sebagai tiket: pilih kelas desain, kuliner, kopi atau batik, sobek stubnya, kursimu aman.',
   appleWebApp: { capable: true, title: 'Kelas', statusBarStyle: 'default' },

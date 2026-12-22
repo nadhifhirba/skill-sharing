@@ -54,7 +54,7 @@ export default function HomePage() {
     <section className="board" aria-label="Jadwal kelas">
       <div className="hero">
         <p className="lede rise">
-          <span className="lede-line">Pesan kursi di</span>{' '}
+          <span className="lede-line">Pesan tempat di</span>{' '}
           <span className="lede-line">kelas singkat yang</span>{' '}
           <span className="lede-line">diajar praktisi.</span>
         </p>

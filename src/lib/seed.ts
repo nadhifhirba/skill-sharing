@@ -155,3 +155,15 @@ export const workshopsSeed: Workshop[] = [
     tags: ['Anggaran', 'Investasi', 'Dana Darurat'],
   },
 ];
+
+const SEED_ANCHOR = '2026-12-21';
+const DAY = 86_400_000;
+
+const seedDates = new Map(workshopsSeed.map((item) => [item.id, item.date]));
+
+export function seedDateFor(id: string, today: string): string | undefined {
+  const original = seedDates.get(id);
+  if (!original || !/^\d{4}-\d{2}-\d{2}$/.test(today)) return undefined;
+  const shift = Date.parse(`${today}T00:00:00Z`) - Date.parse(`${SEED_ANCHOR}T00:00:00Z`);
+  return new Date(Date.parse(`${original}T00:00:00Z`) + Math.round(shift / DAY) * DAY).toISOString().slice(0, 10);
+}
