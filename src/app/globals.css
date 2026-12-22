@@ -295,7 +295,8 @@ a { color: inherit; }
 .band-link:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .band-when { font-size: var(--text-md); font-weight: 700; }
 .band-dot { display: inline-block; width: 6px; height: 6px; margin: 0 12px; background: currentColor; vertical-align: middle; }
-.band-who, .band-code { font-size: var(--text-base); }
+.band-who, .band-code, .band-join { font-size: var(--text-base); }
+.band-join { font-weight: 700; }
 .band-desc {
   display: -webkit-box;
   max-width: 58ch;

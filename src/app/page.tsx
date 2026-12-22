@@ -73,7 +73,7 @@ export default function HomePage() {
               <b>{allUpcoming.length}</b> kelas buka
             </span>
             <span>
-              <b>{seatsLeft}</b> kursi tersisa
+              <b>{seatsLeft}</b> tempat tersisa
             </span>
           </p>
         ) : null}

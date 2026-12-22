@@ -60,6 +60,8 @@ export function TearStub({ workshop, open: openProp, onOpenChange, friend }: Stu
 
   const left = workshop.maxParticipants - workshop.enrolled;
   const full = !held && left <= 0;
+  const online = workshop.location === 'Online';
+  const unit = online ? 'tiket' : 'kursi';
   const closed = !held && started;
   const seat = held?.seat ?? Math.min(workshop.enrolled + 1, workshop.maxParticipants);
   const showSeat = Boolean(held) || (!full && !closed);
@@ -114,7 +116,7 @@ export function TearStub({ workshop, open: openProp, onOpenChange, friend }: Stu
       : undone
       ? 'Pesanan dibatalkan'
       : left > 0
-        ? `Sisa ${left} kursi`
+        ? `Sisa ${left} ${unit}`
         : `Terjual ${workshop.enrolled} dari ${workshop.maxParticipants}`;
 
   return (
@@ -137,7 +139,7 @@ export function TearStub({ workshop, open: openProp, onOpenChange, friend }: Stu
       <div className="stub-info">
         <span className="stub-price fig">{rupiah(workshop.price)}</span>
         <span className="stub-left" data-tight={!held && left > 0 && left <= 3} role="status">
-          {lastSeats && left === 1 ? <span className="stub-flag">Kursi terakhir</span> : null}
+          {lastSeats && left === 1 ? <span className="stub-flag">{online ? 'Tiket terakhir' : 'Kursi terakhir'}</span> : null}
           {status}
         </span>
       </div>
@@ -187,7 +189,7 @@ export function TearStub({ workshop, open: openProp, onOpenChange, friend }: Stu
             </span>
           ) : null}
           <p className="stub-sure">
-            Kursi {seat}, {rupiah(workshop.price)} dibayar di lokasi.
+            {online ? 'Tiket' : 'Kursi'} {seat}, {rupiah(workshop.price)} dibayar di lokasi.
           </p>
           <div className="stub-buttons">
             <button type="submit" className="tear">
@@ -206,13 +208,13 @@ export function TearStub({ workshop, open: openProp, onOpenChange, friend }: Stu
               className="tear"
               onClick={start}
               disabled={full || closed}
-              aria-label={full || closed ? undefined : `Pesan kursi ${seat}, ${workshop.title}`}
+              aria-label={full || closed ? undefined : `Pesan ${unit} ${seat}, ${workshop.title}`}
               aria-describedby={full || closed ? `why-${workshop.id}` : undefined}
             >
               {closed ? (
                 'Pemesanan ditutup'
               ) : full ? (
-                'Kursi habis'
+                online ? 'Tiket habis' : 'Kursi habis'
               ) : (
                 'Pesan'
               )}
@@ -286,6 +288,7 @@ export function Band({ workshop }: { workshop: Workshop }) {
         <p className="band-who">
           {workshop.category}, {workshop.mentor}, {workshop.location}
         </p>
+        {workshop.location === 'Online' ? <p className="band-join">Link Zoom dikirim H-1.</p> : null}
         <p className="band-desc">{workshop.description}</p>
       </div>
       <TearStub workshop={workshop} />
